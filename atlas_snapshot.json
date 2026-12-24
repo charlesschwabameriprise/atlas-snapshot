@@ -1,66 +1,95 @@
 {
-  "schema": "atlas_snapshot_v1",
-  "generated_at": "2026-12-24T07:13:42Z",
-  "label": "AUTO SNAP 24 DEC 2026 07:13 UTC",
+  "schema": "atlas_snapshot_v2",
+  "generated_at": "2026-12-24T07:34:07Z",
+  "label": "MEGA SNAP 24 DEC 2026 07:34 UTC",
   "sources": [
-    "yfinance (server-side, free public delayed feed)"
+    "yfinance (server-side delayed feed)",
+    "CNBC / Yahoo Finance RSS"
   ],
   "commodities": [
     {
       "symbol": "XAU",
       "name": "Gold",
-      "value": 3668.9,
-      "pct": 1.39,
+      "value": 3670.1,
+      "pct": 1.42,
       "unit": "USD/oz"
     },
     {
       "symbol": "XAG",
       "name": "Silver",
-      "value": 42.64,
-      "pct": 2.84,
+      "value": 42.67,
+      "pct": 2.93,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPT",
       "name": "Platinum",
-      "value": 1384.0,
-      "pct": 2.98,
+      "value": 1390.1,
+      "pct": 3.44,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPD",
       "name": "Palladium",
-      "value": 939.0,
-      "pct": 3.46,
+      "value": 938.0,
+      "pct": 3.35,
       "unit": "USD/oz"
     },
     {
       "symbol": "WTI",
       "name": "WTI Crude",
-      "value": 80.72,
-      "pct": -0.7,
+      "value": 80.84,
+      "pct": -0.55,
       "unit": "USD/bbl"
     },
     {
       "symbol": "BRENT",
       "name": "Brent Crude",
-      "value": 87.67,
-      "pct": -3.29,
+      "value": 87.83,
+      "pct": -3.11,
       "unit": "USD/bbl"
     },
     {
       "symbol": "NG",
       "name": "Nat Gas",
-      "value": 3.15,
-      "pct": -11.09,
+      "value": 3.126,
+      "pct": -11.77,
       "unit": "USD/MMBtu"
     },
     {
       "symbol": "HG",
       "name": "Copper",
-      "value": 5.52,
-      "pct": 2.1,
+      "value": 5.524,
+      "pct": 2.09,
       "unit": "USD/lb"
+    },
+    {
+      "symbol": "ZC",
+      "name": "Corn",
+      "value": 448.25,
+      "pct": 0.28,
+      "unit": "USd/bu"
+    },
+    {
+      "symbol": "ZW",
+      "name": "Wheat",
+      "value": 554.5,
+      "pct": 0.23,
+      "unit": "USd/bu"
+    },
+    {
+      "symbol": "ZS",
+      "name": "Soybeans",
+      "value": 1284.25,
+      "pct": -0.04,
+      "unit": "USd/bu"
+    },
+    {
+      "symbol": "KC",
+      "name": "Coffee",
+      "value": 295.45,
+      "pct": 5.37,
+      "unit": "USd/lb"
     }
   ],
   "us_indices": [
@@ -101,14 +130,428 @@
       "pct": -9.63
     }
   ],
+  "global_indices": [
+    {
+      "region": "JP",
+      "name": "Nikkei 225",
+      "value": 60615.39,
+      "pct": 0.7
+    },
+    {
+      "region": "HK",
+      "name": "Hang Seng",
+      "value": 22697.41,
+      "pct": 0.46
+    },
+    {
+      "region": "UK",
+      "name": "FTSE 100",
+      "value": 10907.4,
+      "pct": 0.97
+    },
+    {
+      "region": "DE",
+      "name": "DAX 40",
+      "value": 26305.62,
+      "pct": 1.41
+    },
+    {
+      "region": "FR",
+      "name": "CAC 40",
+      "value": 8355.68,
+      "pct": 1.07
+    },
+    {
+      "region": "ID",
+      "name": "IHSG IDX",
+      "value": 5189.21,
+      "pct": 0.05
+    },
+    {
+      "region": "SG",
+      "name": "STI",
+      "value": 4825.7,
+      "pct": 0.41
+    },
+    {
+      "region": "KR",
+      "name": "KOSPI",
+      "value": 5246.43,
+      "pct": 0.44
+    }
+  ],
+  "stocks": [
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA",
+      "value": 140.81,
+      "pct": 4.36
+    },
+    {
+      "symbol": "AAPL",
+      "name": "Apple",
+      "value": 342.43,
+      "pct": 0.26
+    },
+    {
+      "symbol": "MSFT",
+      "name": "Microsoft",
+      "value": 460.21,
+      "pct": 0.28
+    },
+    {
+      "symbol": "AMZN",
+      "name": "Amazon",
+      "value": 273.24,
+      "pct": 0.15
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet",
+      "value": 289.42,
+      "pct": -0.17
+    },
+    {
+      "symbol": "META",
+      "name": "Meta",
+      "value": 730.22,
+      "pct": -0.25
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla",
+      "value": 394.02,
+      "pct": 0.47
+    },
+    {
+      "symbol": "AVGO",
+      "name": "Broadcom",
+      "value": 399.65,
+      "pct": 2.75
+    },
+    {
+      "symbol": "TSM",
+      "name": "TSMC ADR",
+      "value": 349.85,
+      "pct": 0.8
+    },
+    {
+      "symbol": "AMD",
+      "name": "AMD",
+      "value": 487.62,
+      "pct": 2.52
+    },
+    {
+      "symbol": "INTC",
+      "name": "Intel",
+      "value": 58.0,
+      "pct": 1.99
+    },
+    {
+      "symbol": "PLTR",
+      "name": "Palantir",
+      "value": 207.83,
+      "pct": 1.01
+    },
+    {
+      "symbol": "JPM",
+      "name": "JPMorgan",
+      "value": 308.99,
+      "pct": 0.48
+    },
+    {
+      "symbol": "BRK-B",
+      "name": "Berkshire",
+      "value": 585.42,
+      "pct": 0.21
+    },
+    {
+      "symbol": "V",
+      "name": "Visa",
+      "value": 440.76,
+      "pct": 0.46
+    },
+    {
+      "symbol": "XOM",
+      "name": "ExxonMobil",
+      "value": 159.18,
+      "pct": 0.32
+    },
+    {
+      "symbol": "LLY",
+      "name": "Eli Lilly",
+      "value": 1329.23,
+      "pct": 0.57
+    },
+    {
+      "symbol": "SPY",
+      "name": "SPDR S&P500",
+      "value": 734.44,
+      "pct": 0.79
+    },
+    {
+      "symbol": "QQQ",
+      "name": "Invesco QQQ",
+      "value": 677.26,
+      "pct": 1.21
+    },
+    {
+      "symbol": "IWM",
+      "name": "Russell ETF",
+      "value": 266.77,
+      "pct": 0.45
+    },
+    {
+      "symbol": "TLT",
+      "name": "20Y+ Treasury",
+      "value": 79.89,
+      "pct": 0.01
+    },
+    {
+      "symbol": "GLD",
+      "name": "Gold ETF",
+      "value": 331.31,
+      "pct": 0.49
+    },
+    {
+      "symbol": "SLV",
+      "name": "Silver ETF",
+      "value": 37.86,
+      "pct": 1.18
+    },
+    {
+      "symbol": "HYG",
+      "name": "High Yield",
+      "value": 76.2,
+      "pct": 0.11
+    }
+  ],
+  "forex": [
+    {
+      "pair": "EURUSD",
+      "name": "EUR/USD",
+      "value": 1.0691,
+      "pct": -0.12
+    },
+    {
+      "pair": "GBPUSD",
+      "name": "GBP/USD",
+      "value": 1.2772,
+      "pct": -0.2
+    },
+    {
+      "pair": "USDJPY",
+      "name": "USD/JPY",
+      "value": 161.89,
+      "pct": 0.18
+    },
+    {
+      "pair": "USDCHF",
+      "name": "USD/CHF",
+      "value": 0.8644,
+      "pct": -0.05
+    },
+    {
+      "pair": "AUDUSD",
+      "name": "AUD/USD",
+      "value": 0.6517,
+      "pct": 0.18
+    },
+    {
+      "pair": "USDCAD",
+      "name": "USD/CAD",
+      "value": 1.436,
+      "pct": 0.12
+    },
+    {
+      "pair": "USDCNY",
+      "name": "USD/CNY",
+      "value": 6.6801,
+      "pct": -0.37
+    },
+    {
+      "pair": "USDIDR",
+      "name": "USD/IDR",
+      "value": 18425.0,
+      "pct": 0.13
+    },
+    {
+      "pair": "USDSGD",
+      "name": "USD/SGD",
+      "value": 1.2994,
+      "pct": -0.09
+    },
+    {
+      "pair": "DXY",
+      "name": "US Dollar",
+      "value": 106.23,
+      "pct": -0.13
+    }
+  ],
   "macro": {
-    "DXY": 106.24,
-    "DXY_pct": -0.12,
-    "US10Y": 5.03,
+    "US13W": 4.335,
+    "US13W_pct": 0.12,
+    "US5Y": 4.869,
+    "US5Y_pct": 0.33,
+    "US10Y": 5.028,
     "US10Y_pct": 0.34,
-    "US30Y": 5.43,
+    "US30Y": 5.426,
     "US30Y_pct": 0.3,
-    "US5Y": 4.87,
-    "US5Y_pct": 0.33
-  }
+    "DXY": 106.23,
+    "DXY_pct": -0.13
+  },
+  "crypto": [
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "value": 47712.27,
+      "pct": 1.52
+    },
+    {
+      "symbol": "ETH",
+      "name": "Ethereum",
+      "value": 1547.06,
+      "pct": 1.51
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "value": 59.63,
+      "pct": 0.82
+    },
+    {
+      "symbol": "BNB",
+      "name": "BNB",
+      "value": 458.25,
+      "pct": 1.05
+    },
+    {
+      "symbol": "XRP",
+      "name": "XRP",
+      "value": 0.7864,
+      "pct": 1.53
+    },
+    {
+      "symbol": "ADA",
+      "name": "Cardano",
+      "value": 0.1288,
+      "pct": 1.13
+    },
+    {
+      "symbol": "DOGE",
+      "name": "Dogecoin",
+      "value": 0.05,
+      "pct": 0.61
+    },
+    {
+      "symbol": "AVAX",
+      "name": "Avalanche",
+      "value": 5.881,
+      "pct": 0.71
+    },
+    {
+      "symbol": "LINK",
+      "name": "Chainlink",
+      "value": 7.8,
+      "pct": 1.22
+    },
+    {
+      "symbol": "DOT",
+      "name": "Polkadot",
+      "value": 0.5608,
+      "pct": 0.32
+    }
+  ],
+  "news": [
+    {
+      "source": "CNBC",
+      "title": "The price of risk: Insurers' 2027 outlook amid hurricanes, war and El Ni\u00f1o",
+      "link": "https://www.cnbc.com/2026/12/22/insurers-outlook-hurricanes-war-el-nino.html",
+      "pubDate": "Tue, 22 Dec 2026 05:53:00 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "Christmas tree indicator points to cautious consumer spending",
+      "link": "https://www.cnbc.com/2026/12/21/christmas-tree-sales-holiday-spending-2026.html",
+      "pubDate": "Tue, 22 Dec 2026 15:27:35 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "Capital One to buy Cars.com for about $993 million",
+      "link": "https://www.cnbc.com/2026/12/21/capital-one-cars-dot-com-acquisition.html",
+      "pubDate": "Mon, 21 Dec 2026 21:05:55 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "U.S. soldier convicted of wire fraud in Polymarket bets case over Maduro raid",
+      "link": "https://www.cnbc.com/2026/12/18/polymarket-maduro-raid-gannon-van-dyke-wire-fraud-verdict.html",
+      "pubDate": "Sat, 19 Dec 2026 04:28:46 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
+      "link": "https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html",
+      "pubDate": "Fri, 18 Dec 2026 22:43:03 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "The Fed is rethinking how it signals interest rates. What could replace the \u2018dot plot\u2019?",
+      "link": "https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html",
+      "pubDate": "Fri, 18 Dec 2026 17:11:02 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+      "link": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
+      "pubDate": "Fri, 18 Dec 2026 19:54:20 GMT"
+    },
+    {
+      "source": "CNBC",
+      "title": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
+      "link": "https://www.cnbc.com/2026/12/17/jpmorgan-wealth-management-ai-agents.html",
+      "pubDate": "Thu, 17 Dec 2026 14:30:01 GMT"
+    },
+    {
+      "source": "YF",
+      "title": "Nvidia Became the AI Boom's Banker. That Role Looks Riskier Now",
+      "link": "https://beincrypto.com/nvidia-downgrade-ai-customers-openai-risk/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 06:42:44 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "Nvidia\u2019s China Chip Trail: Report Uncovers $512 Million in Deals, a Blacklisted AI Developer and Vanishing Paper Trails",
+      "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-china-chip-trail-report-061715703.html?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 06:17:15 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "The Stock Market Did Something This Fall That Only 8 Other Years Out of 76 Can Match. History Says How December Usually Ends.",
+      "link": "https://www.fool.com/investing/2026/12/24/the-stock-market-did-something-this-fall-that-only-8-other-years-out-of-76-can-match-history-says-how-december-usually-ends/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 06:01:02 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "Ryan Detrick Says Don\u2019t Bet Against Santa \u2014 But A Fourth Failed Rally Could Spell Trouble For Stocks In 2027",
+      "link": "https://stocktwits.com/news-articles/markets/equity/santa-claus-rally-ryan-detrick-sp500-2027-outlook/cNdkS89Ra7l?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 05:43:55 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "The S&P 500 Growth Index Just Changed Its Rules. Here's What That Means for Millions of Investors.",
+      "link": "https://www.fool.com/investing/2026/12/24/sp-500-growth-index-changed-its-rules-heres-what-means-for-millions-of-investors/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 05:37:48 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "Her Mother Bought 20 Gold Coins for About $14,250 as Stocks Crashed in 2008 and Hid Them in the Freezer. Her 67-Year-Old Daughter Found Them Worth About $73,000, and the Gain From Her Lifetime Will Never Be Taxed",
+      "link": "https://247wallst.com/personal-finance/2026/12/23/her-mother-bought-20-gold-coins-for-about-14250-as-stocks-crashed-in-2008-and-hid-them-in-the-freezer-her-67-year-old-daughter-found-them-worth-about-73000-and-the-gain-from-her-lifetime-will-ne/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 04:26:00 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "Nvidia Could Be The Mag 9's Best-Performing Stock In H1 2027 \u2014 Gene Munster Sees Revenue Growth Beating 75%",
+      "link": "https://stocktwits.com/news-articles/markets/equity/2027-predictions-gene-munster-mag9-nvda-spacex-tesla-apple-openai/cNdk0avRa7g?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 04:14:33 +0000"
+    }
+  ]
 }
