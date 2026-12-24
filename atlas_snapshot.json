@@ -1,7 +1,7 @@
 {
   "schema": "atlas_snapshot_v2",
-  "generated_at": "2026-12-24T08:29:16Z",
-  "label": "MEGA SNAP 24 DEC 2026 08:29 UTC",
+  "generated_at": "2026-12-24T09:18:43Z",
+  "label": "MEGA SNAP 24 DEC 2026 09:18 UTC",
   "sources": [
     "yfinance (server-side delayed feed)",
     "CNBC / Yahoo Finance RSS"
@@ -10,78 +10,78 @@
     {
       "symbol": "XAU",
       "name": "Gold",
-      "value": 3666.6,
-      "pct": 1.33,
+      "value": 3675.5,
+      "pct": 1.57,
       "unit": "USD/oz"
     },
     {
       "symbol": "XAG",
       "name": "Silver",
-      "value": 42.74,
-      "pct": 3.1,
+      "value": 42.89,
+      "pct": 3.45,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPT",
       "name": "Platinum",
-      "value": 1388.2,
-      "pct": 3.3,
+      "value": 1389.0,
+      "pct": 3.36,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPD",
       "name": "Palladium",
-      "value": 936.5,
-      "pct": 3.18,
+      "value": 936.0,
+      "pct": 3.13,
       "unit": "USD/oz"
     },
     {
       "symbol": "WTI",
       "name": "WTI Crude",
-      "value": 80.92,
-      "pct": -0.46,
+      "value": 80.95,
+      "pct": -0.42,
       "unit": "USD/bbl"
     },
     {
       "symbol": "BRENT",
       "name": "Brent Crude",
-      "value": 87.93,
-      "pct": -3.0,
+      "value": 88.01,
+      "pct": -2.91,
       "unit": "USD/bbl"
     },
     {
       "symbol": "NG",
       "name": "Nat Gas",
-      "value": 3.103,
-      "pct": -12.42,
+      "value": 3.088,
+      "pct": -12.84,
       "unit": "USD/MMBtu"
     },
     {
       "symbol": "HG",
       "name": "Copper",
-      "value": 5.5215,
-      "pct": 2.04,
+      "value": 5.519,
+      "pct": 2.0,
       "unit": "USD/lb"
     },
     {
       "symbol": "ZC",
       "name": "Corn",
-      "value": 447.5,
-      "pct": 0.11,
+      "value": 447.25,
+      "pct": 0.06,
       "unit": "USd/bu"
     },
     {
       "symbol": "ZW",
       "name": "Wheat",
-      "value": 554.0,
-      "pct": 0.14,
+      "value": 553.25,
+      "pct": 0.0,
       "unit": "USd/bu"
     },
     {
       "symbol": "ZS",
       "name": "Soybeans",
-      "value": 1283.0,
-      "pct": -0.14,
+      "value": 1282.0,
+      "pct": -0.21,
       "unit": "USd/bu"
     },
     {
@@ -126,8 +126,8 @@
     {
       "symbol": "VIX",
       "name": "CBOE VIX",
-      "value": 15.68,
-      "pct": -9.63
+      "value": 15.62,
+      "pct": -0.38
     }
   ],
   "global_indices": [
@@ -146,8 +146,8 @@
     {
       "region": "UK",
       "name": "FTSE 100",
-      "value": 10939.79,
-      "pct": 0.3
+      "value": 10954.55,
+      "pct": 0.43
     },
     {
       "region": "DE",
@@ -158,8 +158,8 @@
     {
       "region": "FR",
       "name": "CAC 40",
-      "value": 8372.64,
-      "pct": 0.2
+      "value": 8382.57,
+      "pct": 0.32
     },
     {
       "region": "ID",
@@ -330,44 +330,44 @@
     {
       "pair": "EURUSD",
       "name": "EUR/USD",
-      "value": 1.0685,
-      "pct": -0.17
+      "value": 1.0679,
+      "pct": -0.22
     },
     {
       "pair": "GBPUSD",
       "name": "GBP/USD",
-      "value": 1.2767,
-      "pct": -0.24
+      "value": 1.2762,
+      "pct": -0.28
     },
     {
       "pair": "USDJPY",
       "name": "USD/JPY",
-      "value": 161.91,
+      "value": 161.92,
       "pct": 0.19
     },
     {
       "pair": "USDCHF",
       "name": "USD/CHF",
-      "value": 0.8642,
-      "pct": -0.08
+      "value": 0.8652,
+      "pct": 0.05
     },
     {
       "pair": "AUDUSD",
       "name": "AUD/USD",
       "value": 0.6518,
-      "pct": 0.19
+      "pct": 0.2
     },
     {
       "pair": "USDCAD",
       "name": "USD/CAD",
-      "value": 1.4356,
-      "pct": 0.09
+      "value": 1.4362,
+      "pct": 0.13
     },
     {
       "pair": "USDCNY",
       "name": "USD/CNY",
-      "value": 6.6804,
-      "pct": -0.37
+      "value": 6.679,
+      "pct": -0.39
     },
     {
       "pair": "USDIDR",
@@ -378,14 +378,14 @@
     {
       "pair": "USDSGD",
       "name": "USD/SGD",
-      "value": 1.2995,
-      "pct": -0.08
+      "value": 1.2997,
+      "pct": -0.07
     },
     {
       "pair": "DXY",
       "name": "US Dollar",
-      "value": 106.3,
-      "pct": -0.07
+      "value": 106.33,
+      "pct": -0.04
     }
   ],
   "macro": {
@@ -397,69 +397,69 @@
     "US10Y_pct": 0.34,
     "US30Y": 5.426,
     "US30Y_pct": 0.3,
-    "DXY": 106.3,
-    "DXY_pct": -0.07
+    "DXY": 106.33,
+    "DXY_pct": -0.04
   },
   "crypto": [
     {
       "symbol": "BTC",
       "name": "Bitcoin",
-      "value": 47976.69,
-      "pct": 2.08
+      "value": 48104.3,
+      "pct": 2.35
     },
     {
       "symbol": "ETH",
       "name": "Ethereum",
-      "value": 1558.79,
-      "pct": 2.28
+      "value": 1567.86,
+      "pct": 2.87
     },
     {
       "symbol": "SOL",
       "name": "Solana",
-      "value": 60.1,
-      "pct": 1.61
+      "value": 60.27,
+      "pct": 1.9
     },
     {
       "symbol": "BNB",
       "name": "BNB",
-      "value": 462.37,
-      "pct": 1.95
+      "value": 462.85,
+      "pct": 2.06
     },
     {
       "symbol": "XRP",
       "name": "XRP",
-      "value": 0.7909,
-      "pct": 2.11
+      "value": 0.7914,
+      "pct": 2.17
     },
     {
       "symbol": "ADA",
       "name": "Cardano",
-      "value": 0.13,
-      "pct": 2.09
+      "value": 0.1311,
+      "pct": 2.96
     },
     {
       "symbol": "DOGE",
       "name": "Dogecoin",
-      "value": 0.0504,
-      "pct": 1.39
+      "value": 0.0505,
+      "pct": 1.51
     },
     {
       "symbol": "AVAX",
       "name": "Avalanche",
-      "value": 5.925,
-      "pct": 1.46
+      "value": 5.931,
+      "pct": 1.56
     },
     {
       "symbol": "LINK",
       "name": "Chainlink",
-      "value": 7.842,
-      "pct": 1.77
+      "value": 7.859,
+      "pct": 1.99
     },
     {
       "symbol": "DOT",
       "name": "Polkadot",
-      "value": 0.5645,
-      "pct": 0.98
+      "value": 0.5666,
+      "pct": 1.36
     }
   ],
   "news": [
@@ -513,6 +513,18 @@
     },
     {
       "source": "YF",
+      "title": "Trump warns China chip curbs bill risks trade war",
+      "link": "http://www.intellinews.com/trump-warns-china-chip-curbs-bill-risks-trade-war/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 08:51:23 +0000"
+    },
+    {
+      "source": "YF",
+      "title": "\u2018Excited To Join Them And Support 10 Times More Open Source AI\u2019 \u2014 Hugging Face CEO Says Nvidia Buyout On Track",
+      "link": "https://stocktwits.com/news-articles/markets/equity/excited-to-join-them-and-support-10-times-more-open-source-ai-hugging-face-ceo-says-nvidia-buyout-on-track/cNdknZWRa7D?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 08:48:04 +0000"
+    },
+    {
+      "source": "YF",
       "title": "Should You Buy Bonds in 2027? Here Are 3 Reasons to Think About It.",
       "link": "https://www.fool.com/investing/2026/12/24/should-you-buy-bonds-in-2027-here-are-3-reasons-to-think-about-it/?.tsrc=rss",
       "pubDate": "Thu, 24 Dec 2026 08:20:02 +0000"
@@ -540,18 +552,6 @@
       "title": "Nvidia Became the AI Boom's Banker. That Role Looks Riskier Now",
       "link": "https://beincrypto.com/nvidia-downgrade-ai-customers-openai-risk/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
       "pubDate": "Thu, 24 Dec 2026 06:42:44 +0000"
-    },
-    {
-      "source": "YF",
-      "title": "Nvidia\u2019s China Chip Trail: Report Uncovers $512 Million in Deals, a Blacklisted AI Developer and Vanishing Paper Trails",
-      "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-china-chip-trail-report-061715703.html?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 06:17:15 +0000"
-    },
-    {
-      "source": "YF",
-      "title": "The Stock Market Did Something This Fall That Only 8 Other Years Out of 76 Can Match. History Says How December Usually Ends.",
-      "link": "https://www.fool.com/investing/2026/12/24/the-stock-market-did-something-this-fall-that-only-8-other-years-out-of-76-can-match-history-says-how-december-usually-ends/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 06:01:02 +0000"
     }
   ]
 }
