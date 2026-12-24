@@ -1,0 +1,114 @@
+{
+  "schema": "atlas_snapshot_v1",
+  "generated_at": "2026-12-24T07:13:42Z",
+  "label": "AUTO SNAP 24 DEC 2026 07:13 UTC",
+  "sources": [
+    "yfinance (server-side, free public delayed feed)"
+  ],
+  "commodities": [
+    {
+      "symbol": "XAU",
+      "name": "Gold",
+      "value": 3668.9,
+      "pct": 1.39,
+      "unit": "USD/oz"
+    },
+    {
+      "symbol": "XAG",
+      "name": "Silver",
+      "value": 42.64,
+      "pct": 2.84,
+      "unit": "USD/oz"
+    },
+    {
+      "symbol": "XPT",
+      "name": "Platinum",
+      "value": 1384.0,
+      "pct": 2.98,
+      "unit": "USD/oz"
+    },
+    {
+      "symbol": "XPD",
+      "name": "Palladium",
+      "value": 939.0,
+      "pct": 3.46,
+      "unit": "USD/oz"
+    },
+    {
+      "symbol": "WTI",
+      "name": "WTI Crude",
+      "value": 80.72,
+      "pct": -0.7,
+      "unit": "USD/bbl"
+    },
+    {
+      "symbol": "BRENT",
+      "name": "Brent Crude",
+      "value": 87.67,
+      "pct": -3.29,
+      "unit": "USD/bbl"
+    },
+    {
+      "symbol": "NG",
+      "name": "Nat Gas",
+      "value": 3.15,
+      "pct": -11.09,
+      "unit": "USD/MMBtu"
+    },
+    {
+      "symbol": "HG",
+      "name": "Copper",
+      "value": 5.52,
+      "pct": 2.1,
+      "unit": "USD/lb"
+    }
+  ],
+  "us_indices": [
+    {
+      "symbol": "SPX",
+      "name": "S&P 500",
+      "value": 7378.44,
+      "pct": 0.82
+    },
+    {
+      "symbol": "NDX",
+      "name": "Nasdaq-100",
+      "value": 27865.04,
+      "pct": 1.22
+    },
+    {
+      "symbol": "DJI",
+      "name": "Dow Jones",
+      "value": 50106.46,
+      "pct": 0.65
+    },
+    {
+      "symbol": "IXIC",
+      "name": "Nasdaq Comp.",
+      "value": 25028.96,
+      "pct": 1.14
+    },
+    {
+      "symbol": "RUT",
+      "name": "Russell 2000",
+      "value": 2688.78,
+      "pct": 0.44
+    },
+    {
+      "symbol": "VIX",
+      "name": "CBOE VIX",
+      "value": 15.68,
+      "pct": -9.63
+    }
+  ],
+  "macro": {
+    "DXY": 106.24,
+    "DXY_pct": -0.12,
+    "US10Y": 5.03,
+    "US10Y_pct": 0.34,
+    "US30Y": 5.43,
+    "US30Y_pct": 0.3,
+    "US5Y": 4.87,
+    "US5Y_pct": 0.33
+  }
+}
