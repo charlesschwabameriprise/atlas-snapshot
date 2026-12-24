@@ -1,7 +1,7 @@
 {
   "schema": "atlas_snapshot_v2",
-  "generated_at": "2026-12-24T11:16:34Z",
-  "label": "MEGA SNAP 24 DEC 2026 11:16 UTC",
+  "generated_at": "2026-12-24T12:06:06Z",
+  "label": "MEGA SNAP 24 DEC 2026 12:06 UTC",
   "sources": [
     "yfinance (server-side delayed feed)",
     "CNBC / Yahoo Finance RSS"
@@ -10,85 +10,85 @@
     {
       "symbol": "XAU",
       "name": "Gold",
-      "value": 3662.5,
-      "pct": 1.21,
+      "value": 3659.2,
+      "pct": 1.12,
       "unit": "USD/oz"
     },
     {
       "symbol": "XAG",
       "name": "Silver",
-      "value": 42.67,
-      "pct": 2.92,
+      "value": 42.6,
+      "pct": 2.74,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPT",
       "name": "Platinum",
-      "value": 1387.0,
-      "pct": 3.21,
+      "value": 1385.6,
+      "pct": 3.1,
       "unit": "USD/oz"
     },
     {
       "symbol": "XPD",
       "name": "Palladium",
-      "value": 933.5,
-      "pct": 2.85,
+      "value": 933.0,
+      "pct": 2.8,
       "unit": "USD/oz"
     },
     {
       "symbol": "WTI",
       "name": "WTI Crude",
-      "value": 81.06,
-      "pct": -0.28,
+      "value": 81.14,
+      "pct": -0.18,
       "unit": "USD/bbl"
     },
     {
       "symbol": "BRENT",
       "name": "Brent Crude",
-      "value": 88.27,
-      "pct": -2.63,
+      "value": 88.35,
+      "pct": -2.54,
       "unit": "USD/bbl"
     },
     {
       "symbol": "NG",
       "name": "Nat Gas",
-      "value": 3.107,
-      "pct": -12.31,
+      "value": 3.119,
+      "pct": -11.97,
       "unit": "USD/MMBtu"
     },
     {
       "symbol": "HG",
       "name": "Copper",
-      "value": 5.5145,
-      "pct": 1.91,
+      "value": 5.51,
+      "pct": 1.83,
       "unit": "USD/lb"
     },
     {
       "symbol": "ZC",
       "name": "Corn",
-      "value": 447.0,
-      "pct": 0.0,
+      "value": 446.75,
+      "pct": -0.06,
       "unit": "USd/bu"
     },
     {
       "symbol": "ZW",
       "name": "Wheat",
-      "value": 553.5,
-      "pct": 0.05,
+      "value": 552.5,
+      "pct": -0.14,
       "unit": "USd/bu"
     },
     {
       "symbol": "ZS",
       "name": "Soybeans",
-      "value": 1282.75,
-      "pct": -0.16,
+      "value": 1283.0,
+      "pct": -0.14,
       "unit": "USd/bu"
     },
     {
       "symbol": "KC",
       "name": "Coffee",
-      "value": 293.45,
-      "pct": -0.68,
+      "value": 294.1,
+      "pct": -0.46,
       "unit": "USd/lb"
     }
   ],
@@ -126,8 +126,8 @@
     {
       "symbol": "VIX",
       "name": "CBOE VIX",
-      "value": 15.58,
-      "pct": -0.64
+      "value": 15.54,
+      "pct": -0.89
     }
   ],
   "global_indices": [
@@ -146,8 +146,8 @@
     {
       "region": "UK",
       "name": "FTSE 100",
-      "value": 10947.28,
-      "pct": 0.37
+      "value": 10946.35,
+      "pct": 0.36
     },
     {
       "region": "DE",
@@ -158,8 +158,8 @@
     {
       "region": "FR",
       "name": "CAC 40",
-      "value": 8383.02,
-      "pct": 0.33
+      "value": 8383.9,
+      "pct": 0.34
     },
     {
       "region": "ID",
@@ -330,38 +330,38 @@
     {
       "pair": "EURUSD",
       "name": "EUR/USD",
-      "value": 1.0688,
-      "pct": -0.14
+      "value": 1.0694,
+      "pct": -0.08
     },
     {
       "pair": "GBPUSD",
       "name": "GBP/USD",
-      "value": 1.2776,
-      "pct": -0.17
+      "value": 1.2779,
+      "pct": -0.15
     },
     {
       "pair": "USDJPY",
       "name": "USD/JPY",
-      "value": 161.96,
-      "pct": 0.22
+      "value": 161.95,
+      "pct": 0.21
     },
     {
       "pair": "USDCHF",
       "name": "USD/CHF",
-      "value": 0.8653,
-      "pct": 0.05
+      "value": 0.8649,
+      "pct": 0.01
     },
     {
       "pair": "AUDUSD",
       "name": "AUD/USD",
-      "value": 0.6519,
-      "pct": 0.22
+      "value": 0.6518,
+      "pct": 0.2
     },
     {
       "pair": "USDCAD",
       "name": "USD/CAD",
-      "value": 1.4355,
-      "pct": 0.08
+      "value": 1.4363,
+      "pct": 0.14
     },
     {
       "pair": "USDCNY",
@@ -378,14 +378,14 @@
     {
       "pair": "USDSGD",
       "name": "USD/SGD",
-      "value": 1.2994,
-      "pct": -0.09
+      "value": 1.2991,
+      "pct": -0.11
     },
     {
       "pair": "DXY",
       "name": "US Dollar",
-      "value": 106.29,
-      "pct": -0.08
+      "value": 106.24,
+      "pct": -0.13
     }
   ],
   "macro": {
@@ -397,63 +397,69 @@
     "US10Y_pct": 0.34,
     "US30Y": 5.426,
     "US30Y_pct": 0.3,
-    "DXY": 106.29,
-    "DXY_pct": -0.08
+    "DXY": 106.24,
+    "DXY_pct": -0.13
   },
   "crypto": [
     {
       "symbol": "BTC",
       "name": "Bitcoin",
-      "value": 48197.71,
-      "pct": 2.55
+      "value": 48262.98,
+      "pct": 2.69
     },
     {
       "symbol": "ETH",
       "name": "Ethereum",
-      "value": 1563.02,
-      "pct": 2.55
+      "value": 1561.65,
+      "pct": 2.46
     },
     {
       "symbol": "SOL",
       "name": "Solana",
-      "value": 60.45,
-      "pct": 2.21
+      "value": 60.43,
+      "pct": 2.17
     },
     {
       "symbol": "BNB",
       "name": "BNB",
-      "value": 461.08,
-      "pct": 1.67
+      "value": 462.52,
+      "pct": 1.99
     },
     {
       "symbol": "XRP",
       "name": "XRP",
-      "value": 0.7857,
-      "pct": 1.44
+      "value": 0.7881,
+      "pct": 1.75
     },
     {
       "symbol": "ADA",
       "name": "Cardano",
-      "value": 0.1303,
-      "pct": 2.37
+      "value": 0.1305,
+      "pct": 2.48
     },
     {
       "symbol": "DOGE",
       "name": "Dogecoin",
-      "value": 0.05,
-      "pct": 0.52
+      "value": 0.0501,
+      "pct": 0.79
     },
     {
       "symbol": "AVAX",
       "name": "Avalanche",
-      "value": 5.945,
-      "pct": 1.8
+      "value": 5.954,
+      "pct": 1.96
     },
     {
       "symbol": "LINK",
       "name": "Chainlink",
-      "value": 7.871,
-      "pct": 2.14
+      "value": 7.891,
+      "pct": 2.4
+    },
+    {
+      "symbol": "DOT",
+      "name": "Polkadot",
+      "value": 0.5677,
+      "pct": 1.55
     }
   ],
   "news": [
@@ -507,45 +513,45 @@
     },
     {
       "source": "YF",
-      "title": "Could a $10,000 Investment in Nvidia Set You Up for Life?",
-      "link": "https://www.fool.com/investing/2026/12/24/could-a-usd10-000-investment-in-nvidia-set-you-up-for-life/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 10:26:01 +0000"
+      "title": "Former CFTC Chair: Nothing you do with money is private anymore",
+      "link": "https://finance.yahoo.com/video/former-cftc-chair-nothing-money-110000149.html?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:00:00 +0000"
     },
     {
       "source": "YF",
-      "title": "The S&P 500 Just Had Its Worst December Start Since 2018. History Says Here's What Tends to Happen in January.",
-      "link": "https://www.fool.com/investing/2026/12/24/the-s-and-p-500-just-had-its-worst-december-start-since-2018-history-says-here-s-what-tends-to-happen-in-january/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 10:20:02 +0000"
+      "title": "Good News For Nvidia Stock Investors",
+      "link": "https://finance.yahoo.com/markets/stocks/articles/good-news-nvidia-stock-investors-113956022.html?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:39:56 +0000"
     },
     {
       "source": "YF",
-      "title": "Warren Buffett Gave Each Family Member $10,000 in Hundred-Dollar Bills at Christmas, and His Former Daughter-in-Law Says They Spent It as Soon as They Got Home. Then One Year the Envelope Held Stock and a Letter. Here\u2019s the Same Switch for a 70-Year-Old Who Gives His Two Children $10,000 Each",
-      "link": "https://247wallst.com/investing/2026/12/24/warren-buffett-gave-each-family-member-10000-in-hundred-dollar-bills-at-christmas-and-his-former-daughter-in-law-says-they-spent-it-as-soon-as-they-got-home-then-one-year-the-envelope-held-stock-a/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 10:12:00 +0000"
+      "title": "Recession Odds in 2027 Are Increasing. Here's What History Says Investors Should Do.",
+      "link": "https://www.fool.com/investing/2026/12/24/recession-odds-in-2027-are-increasing-heres-what-history-says-investors-should-do/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:20:02 +0000"
     },
     {
       "source": "YF",
-      "title": "The AI Sell-Off Is Sending Shockwaves Through Tech ETFs. History Says Investors Who Do This 1 Thing Will Come Out Ahead.",
-      "link": "https://www.fool.com/investing/2026/12/24/ai-selloff-shockwaves-tech-etf-history-investors-do-this-1-thing-come-out-ahead/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 10:05:01 +0000"
+      "title": "Nearly 45% of the Vanguard Information Technology ETF Sits in Just 3 Stocks. Here's What That Means for Investors.",
+      "link": "https://www.fool.com/investing/2026/12/24/nearly-45-of-the-vanguard-information-technology-etf-sits-in-just-3-stocks-here-s-what-that-means-for-investors/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:12:02 +0000"
     },
     {
       "source": "YF",
-      "title": "The Best Low-Cost ETFs to Buy in 2027 and Hold for the Next Decade",
-      "link": "https://www.fool.com/investing/2026/12/24/the-best-low-cost-etfs-to-buy-in-2027-and-hold-for-the-next-decade/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 09:44:01 +0000"
+      "title": "Singapore To Reportedly Charge Nvidia Customer Megaspeed As Alleged China Chip-Smuggling Scandal Widens",
+      "link": "https://stocktwits.com/news-articles/markets/equity/singapore-to-reportedly-charge-nvidia-customer-megaspeed-as-alleged-china-chip-smuggling-scandal-widens/cNdkAXjRaJE?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:08:52 +0000"
     },
     {
       "source": "YF",
-      "title": "Nvidia\u2019s Next Big Catalyst Has Arrived, Making the Stock a No-Brainer Buy Right Now",
-      "link": "https://www.fool.com/investing/2026/12/24/nvidia-s-next-big-catalyst-has-arrived-making-the-stock-a-no-brainer-buy-right-now/?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 09:26:01 +0000"
+      "title": "Here's How Much Gen Xers Now Have Saved for Retirement. Where Do You Stand?",
+      "link": "https://www.fool.com/retirement/2026/12/24/here-s-how-much-gen-xers-now-have-saved-for-retirement-where-do-you-stand/?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:04:01 +0000"
     },
     {
       "source": "YF",
-      "title": "S&P 500 At 8,000 In Early 2027? Fund Manager Names NVDA, AVGO, AMZN Among Top Picks",
-      "link": "https://stocktwits.com/news-articles/markets/equity/sp500-8000-2027-outlook-dryden-pence-ai-stock-picks-nvda-avgo-amzn/cNdk8WLRa7x?.tsrc=rss",
-      "pubDate": "Thu, 24 Dec 2026 09:17:50 +0000"
+      "title": "Michael Burry Bets on Broadcom After Exiting Nvidia",
+      "link": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-bets-broadcom-exiting-114059054.html?.tsrc=rss",
+      "pubDate": "Thu, 24 Dec 2026 11:40:59 +0000"
     }
   ]
 }
