@@ -482,6 +482,50 @@ def b_funding():
     return out
 
 
+def b_perp():
+    """Open interest (miliar USD) dan rasio akun long/short dari OKX."""
+    out = {}
+    for c in ("BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "AVAX", "LINK"):
+        r = {}
+        try:
+            r["oi_b"] = round(float(get_json(f"https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId={c}-USDT-SWAP")["data"][0]["oiUsd"]) / 1e9, 3)
+        except Exception as e:
+            print(f"WARN OI {c}: {e}")
+        try:
+            x = float(get_json(f"https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy={c}&period=1D")["data"][0][1])
+            r["long_pct"] = round(x / (1 + x) * 100, 1)
+        except Exception as e:
+            print(f"WARN long/short {c}: {e}")
+        if r:
+            out[c] = r
+    if not out:
+        raise ValueError("OKX tidak menjawab")
+    return out
+
+
+def b_defi():
+    """TVL, pendapatan protokol, dan stablecoin dari DefiLlama."""
+    ch = sorted(get_json("https://api.llama.fi/v2/chains"), key=lambda x: -(x.get("tvl") or 0))
+    pr = [p for p in get_json("https://api.llama.fi/protocols") if (p.get("tvl") or 0) > 1e8 and p.get("category") not in ("CEX", "Chain")]
+    pr.sort(key=lambda x: -x["tvl"])
+    fees = get_json("https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true")["protocols"]
+    f30 = {str(f.get("name")).lower(): f["total30d"] for f in fees if f.get("total30d")}
+    top = sorted((f for f in fees if f.get("total30d")), key=lambda x: -x["total30d"])[:10]
+    st = get_json("https://stablecoins.llama.fi/stablecoins?includePrices=true")["peggedAssets"]
+    tot = sum((s.get("circulating") or {}).get("peggedUSD") or 0 for s in st)
+    st.sort(key=lambda s: -((s.get("circulating") or {}).get("peggedUSD") or 0))
+    return {
+        "chains": [[c["name"], round(c["tvl"] / 1e9, 2)] for c in ch[:8]],
+        "tvl_b": round(sum(c.get("tvl") or 0 for c in ch) / 1e9, 1),
+        "protocols": [{"name": p["name"], "cat": p.get("category"), "tvl_b": round(p["tvl"] / 1e9, 2), "pct": num(p.get("change_1d")),
+                       "fees_y_b": round(f30[p["name"].lower()] * 365 / 30 / 1e9, 3) if p["name"].lower() in f30 else None,
+                       "mcap_b": round(p["mcap"] / 1e9, 2) if p.get("mcap") else None} for p in pr[:12]],
+        "fees": [[f.get("displayName") or f["name"], round(f["total30d"] * 365 / 30 / 1e9, 2)] for f in top],
+        "stables_b": round(tot / 1e9, 1),
+        "stables": [[s["symbol"], round(s["circulating"]["peggedUSD"] / 1e9, 1), num(s.get("price"), 4)] for s in st[:6]],
+    }
+
+
 def parse_13f(xml_bytes):
     agg = {}
     for t in ET.fromstring(xml_bytes).iter():
@@ -582,6 +626,8 @@ def build(core, snap, prev):
     if not snap.get("crypto_funding"):
         block("funding", "OKX", 0.4, b_funding)
         snap["crypto_funding"] = (ext.get("funding") or {}).get("data") or {}
+    block("perp", "OKX", 0.4, b_perp)
+    block("defi", "DefiLlama", 0.9, b_defi)
     block("news_sym", "Yahoo", 0.9, lambda: b_news(yf, {**us, **idx}))
     block("earn_sym", "Yahoo", 11.5, lambda: b_earn_syms(yf, {**us, **idx}))
     block("fin", "Yahoo", 71, lambda: b_fin(yf, {**us, **idx}))

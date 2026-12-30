@@ -363,6 +363,25 @@ def fetch_fundamentals(tk_obj):
     return out
 
 
+def rel_volume(hist):
+    """Volume sesi terakhir dibanding rata-rata 20 sesi sebelumnya."""
+    try:
+        v = [float(x) for x in hist["Volume"].fillna(0).tolist()]
+        base = [x for x in v[-21:-1] if x > 0]
+        return round(v[-1] / (sum(base) / len(base)), 2) if len(base) >= 10 and v[-1] > 0 else None
+    except Exception:
+        return None
+
+
+def ytd_change(hist, last):
+    try:
+        h = hist[hist["Close"].notna()]
+        lalu = h[h.index.year < h.index[-1].year]
+        return pct_chg(last, float(lalu["Close"].iloc[-1])) if len(lalu) else None
+    except Exception:
+        return None
+
+
 def fetch_series(ticker, include_info=False):
     try:
         tk = yf.Ticker(ticker)
@@ -409,6 +428,8 @@ def fetch_series(ticker, include_info=False):
             "sma_200": smart_round(sma200),
             "vs_sma50_pct": pct_chg(last, sma50),
             "vs_sma200_pct": pct_chg(last, sma200),
+            "rvol": rel_volume(hist),
+            "ytd_pct": ytd_change(hist, last),
             "golden_cross": (sma50 > sma200) if (sma50 and sma200) else None,
             "sparkline": [smart_round(x) for x in tail30],
             "spark_90d": downsample(tail90, 45),
