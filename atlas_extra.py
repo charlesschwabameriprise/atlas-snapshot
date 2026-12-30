@@ -47,6 +47,8 @@ FUTURES = [("ES", "S&P 500 E-mini", "ES=F", "CME"), ("NQ", "Nasdaq-100 E-mini", 
 VIX_TERM = [("9D", "^VIX9D"), ("30D", "^VIX"), ("3M", "^VIX3M"), ("6M", "^VIX6M"), ("1Y", "^VIX1Y")]
 INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"), ("CN", "Shanghai", "000001.SS"),
              ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
+FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
+          ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
 FUNDS = {"BRK": ("Berkshire Hathaway", 1067983), "DUQ": ("Duquesne Family Office", 1536411),
          "APP": ("Appaloosa", 1656456), "BAU": ("Baupost Group", 1061768), "TIG": ("Tiger Global", 1167483),
          "PSQ": ("Pershing Square", 1336528), "SCION": ("Scion Asset Mgmt", 1649339)}
@@ -646,6 +648,7 @@ def build(core, snap, prev):
         block("funding", "OKX", 0.4, b_funding)
         snap["crypto_funding"] = (ext.get("funding") or {}).get("data") or {}
     block("vol_idx", "Yahoo / CBOE", 0.4, lambda: b_series(core, VOL_IDX))
+    block("fx_ext", "Yahoo", 0.4, lambda: b_series(core, FX_EXT))
     block("style", "Yahoo", 0.9, lambda: b_series(core, [(s, n, s) for s, n in STYLE.items()]))
     block("perp", "OKX", 0.4, b_perp)
     block("defi", "DefiLlama", 0.9, b_defi)
