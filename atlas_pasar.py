@@ -89,8 +89,16 @@ def b_pasar(yf):
 def b_intra(yf, syms):
     """Batang 15 menit, 5 hari terakhir. Satu unduhan untuk semua simbol."""
     unduh = lambda d, **a: yf.download(list(d.values()), period="5d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, **a)
-    fut = {k: t for k, t in syms.items() if t.endswith("=F")}  # futures jalan hampir 24 jam: tanpa prepost Yahoo menjawab kosong
-    df, df2 = unduh({k: t for k, t in syms.items() if k not in fut}), unduh(fut, prepost=True) if fut else None
+    fut = {k: t for k, t in syms.items() if t.endswith("=F")}
+    df, df2 = unduh({k: t for k, t in syms.items() if k not in fut}), None
+    # Yahoo sering kosong untuk futures dengan period=5d: coba rentang tanggal, lalu satu bulan
+    for cara in ({"start": (x.NOW - timedelta(days=6)).strftime("%Y-%m-%d")}, {"period": "1mo"}) if fut else ():
+        df2 = yf.download(list(fut.values()), interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=True, **cara)
+        if df2 is not None and len(df2):
+            print(f"OK   futures 15 menit lewat {list(cara)[0]}: {len(df2)} batang")
+            df2 = df2[df2.index >= df2.index[-1] - timedelta(days=5)]
+            break
+        print(f"WARN futures 15 menit kosong lewat {list(cara)[0]}")
     out = {}
     for k, t in syms.items():
         try:
