@@ -388,7 +388,7 @@ def b_news(yf, syms):
     for code, tick in syms.items():
         rows = []
         try:
-            for it in (yf.Ticker(tick).news or [])[:4]:
+            for it in (yf.Ticker(tick).news or [])[:10]:
                 c = it.get("content") or it
                 link = ((c.get("canonicalUrl") or c.get("clickThroughUrl") or {}).get("url")) or c.get("link")
                 pub = c.get("pubDate") or (datetime.fromtimestamp(c["providerPublishTime"], timezone.utc).strftime(FMT) if c.get("providerPublishTime") else None)
