@@ -354,7 +354,8 @@ def ubah_seri(rows, cara):
 def b_makro_h():
     mulai, out = f"{x.NOW.year - 11}-01-01", {}
     for k, (sid, cara) in FRED_H.items():
-        r = x.fred_try(sid)
+        x._FRED.pop(sid, None)  # blok lain menyimpan versi 800 hari
+        r = x.fred_try(sid, 4400)
         if not r:
             continue
         per = {}
@@ -409,7 +410,7 @@ OPSI = "SPY QQQ IWM NVDA AAPL MSFT AMZN GOOGL META TSLA AMD AVGO TSM MU NFLX PLT
 def pasang(core, yf, block, ext, us, idx, lain):
     harga = {r.get("symbol"): r.get("value") for r in ((ext.get("us_ext") or {}).get("data") or [])}
     jam = x.NOW.hour  # di luar jam bursa datanya tidak berubah, jadi jarang diambil supaya repo tidak bengkak
-    block("pasar", "Nasdaq / Yahoo", 0.9 if 13 <= jam <= 22 else 5.5, lambda: b_pasar(yf))
+    block("pasar1500", "Nasdaq / Yahoo", 0.9 if 13 <= jam <= 22 else 5.5, lambda: b_pasar(yf))
     aset = {**{k: t for k, t in lain.items() if not k.endswith("USDT")}, **us, **idx, **CANDLE}
     block("intra", "Yahoo", 1.4 if 1 <= jam <= 22 else 5.5, lambda: b_intra(yf, aset))
     block("musim", "Yahoo", 71, lambda: b_musim(yf, aset))
@@ -421,7 +422,7 @@ def pasang(core, yf, block, ext, us, idx, lain):
     block("aksi", "Nasdaq", 11.5, b_aksi)
     block("imf", "IMF WEO", 167, b_imf)
     block("bunga", "BIS", 23.5, b_bunga)
-    block("makro_h", "FRED", 11.5, b_makro_h)
+    block("makro_10y", "FRED", 11.5, b_makro_h)
     block("nyfed", "New York Fed", 5.5, b_nyfed)
     block("lelang", "TreasuryDirect", 5.5, b_lelang)
 
