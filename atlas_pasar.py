@@ -414,7 +414,7 @@ def pasang(core, yf, block, ext, us, idx, lain):
     jam = x.NOW.hour  # di luar jam bursa datanya tidak berubah, jadi jarang diambil supaya repo tidak bengkak
     block("pasar1500", "Nasdaq / Yahoo", 0.9 if 13 <= jam <= 22 else 5.5, lambda: b_pasar(yf))
     aset = {**{k: t for k, t in lain.items() if not k.endswith("USDT")}, **us, **idx, **CANDLE}
-    block("intra", "Yahoo", 1.4 if 1 <= jam <= 22 else 5.5, lambda: b_intra(yf, aset))
+    block("intra", "Yahoo", 1.9 if 1 <= jam <= 22 else 5.5, lambda: b_intra(yf, aset))
     block("musim", "Yahoo", 71, lambda: b_musim(yf, aset))
     block("candle2", "Yahoo", 5.5, lambda: x.b_ohlc(yf, CANDLE))
     block("opsi", "Yahoo", 2.9, lambda: b_opsi(yf, OPSI, harga))
