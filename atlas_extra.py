@@ -585,7 +585,7 @@ def build(core, snap, prev):
     block("news_sym", "Yahoo", 0.9, lambda: b_news(yf, {**us, **idx}))
     block("earn_sym", "Yahoo", 11.5, lambda: b_earn_syms(yf, {**us, **idx}))
     block("fin", "Yahoo", 71, lambda: b_fin(yf, {**us, **idx}))
-    lain = {c: t for g in ("COMMODITIES", "US_INDICES", "SECTOR_ETFS", "FOREX", "MACRO") for c, _n, t, *_ in core[g]}
+    lain = {c: t for g in ("COMMODITIES", "US_INDICES", "SECTOR_ETFS", "FOREX", "MACRO") for c, _n, t, *_ in core.get(g, [])}
     lain.update({c: t for c, _n, t in core["STOCKS"]})
     lain.update({c: t for c, _n, t in INDEX_EXT})
     lain.update({**{e: e for e in ETF_EXT}, "IHSG": "^JKSE", "NKY": "^N225", "HSI": "^HSI"})
