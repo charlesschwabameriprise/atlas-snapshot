@@ -1,5 +1,6 @@
 import json, unittest
 import atlas_extra as x
+import atlas_perusahaan as ap
 
 
 class T(unittest.TestCase):
@@ -40,6 +41,18 @@ class T(unittest.TestCase):
         self.assertEqual(snap["sources"]["oas"]["ok"], False)
         self.assertEqual(snap["sources"]["oas"]["at"], "2020-01-01T00:00:00Z")
         json.dumps(snap)
+
+
+    def test_rss_atom_dan_rdf(self):
+        r = b"<rss><channel><item><title>A &amp;amp; B</title><link>https://a.b/1</link><pubDate>Wed, 30 Dec 2026 19:43:41 GMT</pubDate></item><item><title>jahat</title><link>javascript:1</link><pubDate>Wed, 30 Dec 2026 19:43:41 GMT</pubDate></item></channel></rss>"
+        a = b"<feed xmlns='http://www.w3.org/2005/Atom'><entry><title>C</title><link href='https://a.b/2'/><updated>2026-12-30T10:00:00+07:00</updated></entry></feed>"
+        self.assertEqual([(q[0], q[1]) for q in ap.parse_rss(r)], [("A & B", "https://a.b/1")])
+        self.assertEqual(ap.parse_rss(a)[0][2].strftime(x.FMT), "2026-12-30T03:00:00Z")
+
+    def test_tabel_laporan_urut_dan_kosong_jadi_none(self):
+        import pandas as pd
+        df = pd.DataFrame({pd.Timestamp("2026-01-31"): [10.0, None], pd.Timestamp("2025-01-31"): [5.0, 2.0]}, index=["Total Revenue", "Gross Profit"])
+        self.assertEqual(ap.tabel([(df, ap.IS)], 5), {"d": ["2025-01-31", "2026-01-31"], "rev": [5.0, 10.0], "gp": [2.0, None]})
 
 
 if __name__ == "__main__":
