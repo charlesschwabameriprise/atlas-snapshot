@@ -426,7 +426,7 @@ def pasang(core, yf, block, ext, us, idx, lain):
     block("bunga", "BIS", 23.5, b_bunga)
     block("makro_10y", "FRED", 11.5, b_makro_h)
     block("nyfed", "New York Fed", 5.5, b_nyfed)
-    block("lelang", "TreasuryDirect", 5.5, b_lelang)
+    block("lelang", "US Treasury", 5.5, b_lelang)
 
     def wirp():
         ff = {b: p for b, p, *_ in ext["kurva_fut"]["data"]["FF"]}
