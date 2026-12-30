@@ -88,21 +88,12 @@ def b_pasar(yf):
 # ---------------------------------------------------------------- intraday dan musiman
 def b_intra(yf, syms):
     """Batang 15 menit, 5 hari terakhir. Satu unduhan untuk semua simbol."""
-    unduh = lambda d, **a: yf.download(list(d.values()), period="5d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, **a)
-    fut = {k: t for k, t in syms.items() if t.endswith("=F")}
-    df, df2 = unduh({k: t for k, t in syms.items() if k not in fut}), None
-    # Yahoo sering kosong untuk futures dengan period=5d: coba rentang tanggal, lalu satu bulan
-    for cara in ({"start": (x.NOW - timedelta(days=6)).strftime("%Y-%m-%d")}, {"period": "1mo"}) if fut else ():
-        df2 = yf.download(list(fut.values()), interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=True, **cara)
-        if df2 is not None and len(df2):
-            print(f"OK   futures 15 menit lewat {list(cara)[0]}: {len(df2)} batang")
-            df2 = df2[df2.index >= df2.index[-1] - timedelta(days=5)]
-            break
-        print(f"WARN futures 15 menit kosong lewat {list(cara)[0]}")
+    # Yahoo tidak memberi batang 15 menit untuk hampir semua futures (=F). Aplikasi memakai ETF-nya: GLD, SLV, USO, UNG, CPER.
+    df = yf.download(list(syms.values()), period="5d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True)
     out = {}
     for k, t in syms.items():
         try:
-            h = (df2 if k in fut else df)[t]
+            h = df[t]
             h = h[h["Close"].notna()]
             b = [[int(d.timestamp()) // 60, g6(r["Close"]), int(r["Volume"] or 0) if r["Volume"] == r["Volume"] else 0] for d, r in h.iterrows()]
             if len(b) > 5:
@@ -413,7 +404,7 @@ ETF = {"SPY": "S&P 500", "QQQ": "Nasdaq 100", "IWM": "Russell 2000", "DIA": "Dow
 
 # simbol tambahan untuk grafik harian: kripto dan indeks dunia
 CANDLE = {**{c: c + "-USD" for c in ("BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "LINK", "AVAX", "DOT", "LTC")}, "UKX": "^FTSE", "DAX": "^GDAXI", "CAC": "^FCHI", "KOSPI": "^KS11", "NIFTY": "^NSEI",
-          "AS51": "^AXJO", "STI": "^STI", "NZDUSD": "NZDUSD=X", "SMH": "SMH", "EEM": "EEM", "EIDO": "EIDO", "IEF": "IEF", "GDX": "GDX"}
+          "AS51": "^AXJO", "STI": "^STI", "NZDUSD": "NZDUSD=X", "SMH": "SMH", "EEM": "EEM", "EIDO": "EIDO", "IEF": "IEF", "GDX": "GDX", "UNG": "UNG", "CPER": "CPER"}
 OPSI = "SPY QQQ IWM NVDA AAPL MSFT AMZN GOOGL META TSLA AMD AVGO TSM MU NFLX PLTR COIN MSTR INTC ORCL JPM BAC XOM GLD TLT CRWD PANW ARM QCOM LLY".split()
 
 
