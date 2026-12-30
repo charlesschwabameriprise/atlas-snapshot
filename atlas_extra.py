@@ -482,6 +482,25 @@ def b_funding():
     return out
 
 
+VOL_IDX = [("VIX", "S&P 500 30 hari", "^VIX"), ("VIX9D", "S&P 500 9 hari", "^VIX9D"), ("VIX3M", "S&P 500 3 bulan", "^VIX3M"),
+           ("VIX6M", "S&P 500 6 bulan", "^VIX6M"), ("VVIX", "Volatilitas VIX", "^VVIX"), ("MOVE", "Obligasi AS", "^MOVE"),
+           ("OVX", "Minyak mentah", "^OVX"), ("GVZ", "Emas", "^GVZ"), ("VXN", "Nasdaq 100", "^VXN"), ("SKEW", "CBOE Skew", "^SKEW")]
+STYLE = {"IWD": "Large Value", "IWB": "Large Blend", "IWF": "Large Growth", "IWS": "Mid Value", "IWR": "Mid Blend",
+         "IWP": "Mid Growth", "IWN": "Small Value", "IWM": "Small Blend", "IWO": "Small Growth"}
+
+
+def b_series(core, defs):
+    """Ringkasan harga setahun (persen, posisi 52 minggu, YTD) tanpa data fundamental."""
+    out = []
+    for sym, name, tick in defs:
+        r = core["fetch_series"](tick)
+        if r:
+            out.append({"sym": sym, "name": name, **{k: r.get(k) for k in ("value", "pct", "pct_5d", "pct_30d", "pct_1y", "ytd_pct", "pos_52w", "vol_30d", "rsi_14")}})
+    if len(out) < len(defs) / 2:
+        raise ValueError("Yahoo hanya memberi " + str(len(out)))
+    return out
+
+
 def b_perp():
     """Open interest (miliar USD) dan rasio akun long/short dari OKX."""
     out = {}
@@ -626,6 +645,8 @@ def build(core, snap, prev):
     if not snap.get("crypto_funding"):
         block("funding", "OKX", 0.4, b_funding)
         snap["crypto_funding"] = (ext.get("funding") or {}).get("data") or {}
+    block("vol_idx", "Yahoo / CBOE", 0.4, lambda: b_series(core, VOL_IDX))
+    block("style", "Yahoo", 0.9, lambda: b_series(core, [(s, n, s) for s, n in STYLE.items()]))
     block("perp", "OKX", 0.4, b_perp)
     block("defi", "DefiLlama", 0.9, b_defi)
     block("news_sym", "Yahoo", 0.9, lambda: b_news(yf, {**us, **idx}))
@@ -634,8 +655,8 @@ def build(core, snap, prev):
     lain = {c: t for g in ("COMMODITIES", "US_INDICES", "SECTOR_ETFS", "FOREX", "MACRO") for c, _n, t, *_ in core.get(g, [])}
     lain.update({c: t for c, _n, t in core["STOCKS"]})
     lain.update({c: t for c, _n, t in INDEX_EXT})
-    lain.update({**{e: e for e in ETF_EXT}, "IHSG": "^JKSE", "NKY": "^N225", "HSI": "^HSI"})
-    block("ohlc", "Yahoo", 11.5, lambda: b_ohlc(yf, {**us, **idx, **lain}))
+    lain.update({**{e: e for e in ETF_EXT}, **{c + "USDT": c + "-USD" for c in ("BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "LINK")}, "IHSG": "^JKSE", "NKY": "^N225", "HSI": "^HSI"})
+    block("ohlc", "Yahoo", 5.5, lambda: b_ohlc(yf, {**us, **idx, **lain}))
     block("earn_cal", "Nasdaq", 11.5, b_earn_cal)
     block("eco", "ForexFactory", 3.5, b_eco)
     block("fomc", "Federal Reserve", 23.5, b_fomc)
