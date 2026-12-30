@@ -295,6 +295,39 @@ def compute_rrg(sec_closes, spx_closes):
     return {"rs_ratio": rx, "rs_mom": ry, "quadrant": quad, "tail": tail}
 
 
+def more_fundamentals(info, cur):
+    """Tambahan: short interest, kepemilikan, likuiditas, dividen, dan laba. Yang tidak ada dibiarkan kosong."""
+    def pct(k):
+        v = info.get(k)
+        return round(v * 100.0, 2) if isinstance(v, (int, float)) and math.isfinite(v) else None
+
+    def bil(k):
+        v = info.get(k)
+        return round(v / 1e9, 2) if isinstance(v, (int, float)) and math.isfinite(v) else None
+
+    vol = info.get("averageVolume")
+    return {
+        "eps_ttm": safe_float(info.get("trailingEps"), 2),
+        "eps_fwd": safe_float(info.get("forwardEps"), 2),
+        "ev_ebitda": safe_float(info.get("enterpriseToEbitda"), 1),
+        "rev_b": bil("totalRevenue"),
+        "ni_b": bil("netIncomeToCommon"),
+        "roe_pct": pct("returnOnEquity"),
+        "roa_pct": pct("returnOnAssets"),
+        "net_margin_pct": pct("profitMargins"),
+        "payout_pct": pct("payoutRatio"),
+        "short_float_pct": pct("shortPercentOfFloat"),
+        "short_days": safe_float(info.get("shortRatio"), 1),
+        "inst_own_pct": pct("heldPercentInstitutions"),
+        "insider_own_pct": pct("heldPercentInsiders"),
+        "analysts": info.get("numberOfAnalystOpinions"),
+        "target_hi": safe_float(info.get("targetHighPrice"), 2),
+        "target_lo": safe_float(info.get("targetLowPrice"), 2),
+        "adv_m": round(vol * cur / 1e6, 1) if isinstance(vol, (int, float)) and cur else None,
+        "cur": info.get("currency"),
+    }
+
+
 def fetch_fundamentals(tk_obj):
     out = {}
     try:
@@ -323,6 +356,7 @@ def fetch_fundamentals(tk_obj):
             "upside_pct": pct_chg(tpx, cur) if (tpx and cur) else None,
             "rating": str(info.get("recommendationKey") or "").upper() or None,
             "sector": str(info.get("sector") or "") or None,
+            **more_fundamentals(info, cur),
         }
     except Exception:
         pass

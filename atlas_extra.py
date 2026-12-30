@@ -335,6 +335,52 @@ def num(v, d=2):
         return None
 
 
+def b_fin(yf, syms):
+    """Pendapatan, laba bersih, dan arus kas bebas per tahun buku (miliar, mata uang laporan)."""
+    out = {}
+    for code, tick in syms.items():
+        try:
+            tk = yf.Ticker(tick)
+            inc, cf = tk.income_stmt, tk.cashflow
+            if inc is None or inc.empty:
+                continue
+            cols = sorted(inc.columns)[-4:]
+
+            def row(df, name):
+                return [num(df.at[name, c] / 1e9) if df is not None and name in df.index and c in df.columns else None for c in cols]
+            r = {"y": [c.strftime("%Y-%m") for c in cols], "rev": row(inc, "Total Revenue"), "ni": row(inc, "Net Income"),
+                 "fcf": row(cf, "Free Cash Flow")}
+            if any(v is not None for v in r["rev"]):
+                out[code] = r
+        except Exception as e:
+            print(f"WARN laporan {code}: {e}")
+    if len(out) < 5:
+        raise ValueError("laporan keuangan kosong")
+    return out
+
+
+def b_ohlc(yf, syms):
+    """Candle harian asli, satu berkas per simbol di ohlc/, diambil terminal waktu chart-nya dibuka."""
+    os.makedirs("ohlc", exist_ok=True)
+    done = []
+    for code, tick in syms.items():
+        try:
+            h = yf.Ticker(tick).history(period="2y", interval="1d", auto_adjust=False)
+            h = h[h["Close"].notna()]
+            if len(h) < 20:
+                continue
+            rows = [[int(d.timestamp()) // 86400 * 86400] + [float(f"{float(r[k]):.6g}") for k in ("Open", "High", "Low", "Close")]
+                    + [int(r.get("Volume") or 0)] for d, r in h.iterrows()]
+            with open(f"ohlc/{code}.json", "w") as f:
+                json.dump({"sym": code, "at": NOW.strftime(FMT), "src": "Yahoo", "bars": rows}, f, separators=(",", ":"))
+            done.append(code)
+        except Exception as e:
+            print(f"WARN candle {code}: {e}")
+    if len(done) < 5:
+        raise ValueError("candle kosong")
+    return done
+
+
 def b_news(yf, syms):
     out = {}
     for code, tick in syms.items():
@@ -538,6 +584,12 @@ def build(core, snap, prev):
         snap["crypto_funding"] = (ext.get("funding") or {}).get("data") or {}
     block("news_sym", "Yahoo", 0.9, lambda: b_news(yf, {**us, **idx}))
     block("earn_sym", "Yahoo", 11.5, lambda: b_earn_syms(yf, {**us, **idx}))
+    block("fin", "Yahoo", 71, lambda: b_fin(yf, {**us, **idx}))
+    lain = {c: t for g in ("COMMODITIES", "US_INDICES", "SECTOR_ETFS", "FOREX", "MACRO") for c, _n, t, *_ in core[g]}
+    lain.update({c: t for c, _n, t in core["STOCKS"]})
+    lain.update({c: t for c, _n, t in INDEX_EXT})
+    lain.update({**{e: e for e in ETF_EXT}, "IHSG": "^JKSE", "NKY": "^N225", "HSI": "^HSI"})
+    block("ohlc", "Yahoo", 11.5, lambda: b_ohlc(yf, {**us, **idx, **lain}))
     block("earn_cal", "Nasdaq", 11.5, b_earn_cal)
     block("eco", "ForexFactory", 3.5, b_eco)
     block("fomc", "Federal Reserve", 23.5, b_fomc)
