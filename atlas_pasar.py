@@ -375,13 +375,23 @@ def b_nyfed():
 
 
 def b_lelang():
+    """TreasuryDirect dulu; kalau kosong pakai FiscalData, yang kadang tertinggal beberapa minggu (tanggal tiap lelang ikut ditampilkan)."""
     f = lambda v: float(v) if v not in (None, "null", "") else None
-    j = x.get_json("https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&days=45")
-    out = [[r["auctionDate"][:10], r.get("type") or r.get("securityType"), r.get("term") or r.get("securityTerm"), f(r.get("highYield")) or f(r.get("highInvestmentRate")), f(r.get("bidToCoverRatio")), f(r.get("offeringAmount")),
-            (r.get("issueDate") or "")[:10], r.get("cusip")] for r in j if r.get("auctionDate")]
+    try:
+        j = x.get_json(f"https://www.treasurydirect.gov/TA_WS/securities/search?format=json&dateFieldName=auctionDate&startDate={x.NOW - timedelta(days=45):%m/%d/%Y}&endDate={x.NOW:%m/%d/%Y}")
+        out = [[r["auctionDate"][:10], r.get("type") or r.get("securityType"), r.get("term") or r.get("securityTerm"), f(r.get("highYield")) or f(r.get("highInvestmentRate")), f(r.get("bidToCoverRatio")), f(r.get("offeringAmount")),
+                (r.get("issueDate") or "")[:10], r.get("cusip")] for r in j if r.get("auctionDate")]
+    except Exception as e:
+        print(f"WARN TreasuryDirect: {type(e).__name__}: {e}")
+        out = []
+    if not out:
+        j = x.get_json("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?sort=-auction_date&format=json&page%5Bnumber%5D=1&page%5Bsize%5D=80"
+                       "&fields=auction_date,issue_date,security_type,security_term,high_yield,high_investment_rate,bid_to_cover_ratio,offering_amt,cusip")
+        out = [[r["auction_date"], r["security_type"], r["security_term"], f(r["high_yield"]) or f(r["high_investment_rate"]), f(r["bid_to_cover_ratio"]), f(r["offering_amt"]), r["issue_date"], r["cusip"]] for r in j.get("data") or []]
+    out = sorted((r for r in out if r[3] is not None), key=lambda r: r[0], reverse=True)[:70]
     if not out:
         raise ValueError("lelang kosong")
-    return sorted(out, key=lambda r: r[0], reverse=True)[:70]
+    return out
 
 
 ETF = {"SPY": "S&P 500", "QQQ": "Nasdaq 100", "IWM": "Russell 2000", "DIA": "Dow Jones", "VTI": "US Total Market", "RSP": "S&P 500 Equal Wt", "VEA": "Developed ex-US", "VWO": "Emerging Markets", "EEM": "MSCI EM", "EFA": "MSCI EAFE",
