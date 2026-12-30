@@ -1,6 +1,8 @@
 import json, unittest
+from datetime import datetime
 import atlas_extra as x
 import atlas_perusahaan as ap
+import atlas_pasar as am
 
 
 class T(unittest.TestCase):
@@ -60,6 +62,29 @@ class T(unittest.TestCase):
         self.assertEqual((r["at"], r["a"], r["f"]), ("2026-12-31T13:30:00Z", None, "188K"))
         self.assertEqual(ap.baris_eco("2026-07-10", {"gmt": "08:30", "eventName": "x"})["at"], "2026-07-09T12:30:00Z")
         self.assertIsNone(ap.baris_eco("2026-07-10", {"gmt": "All Day", "eventName": "x"})["at"])
+
+
+    def test_peluang_bunga(self):
+        # Rapat 27 Jan, Februari tanpa rapat: kontrak Februari langsung memberi suku bunga sesudah rapat
+        r = am.peluang({"2027-01": 95.86, "2027-02": 95.735, "2027-03": 95.70}, ["2027-01-27", "2027-03-17"], 4.14)
+        self.assertEqual((r[0]["pasca"], r[0]["langkah"]), (4.265, 0.5))
+        # Rapat 17 Mar: rata-rata 31 hari 4.30 = 17 hari di 4.265 + 14 hari sesudahnya
+        self.assertAlmostEqual(r[1]["pasca"], (4.30 * 31 - 4.265 * 17) / 14, 2)
+
+    def test_kode_kontrak_loncat_tahun(self):
+        self.assertEqual(am.kode_kontrak("GC", "CMX", 2, (1, 3), datetime(2026, 12, 30)), [("2027-02", "GCG27.CMX"), ("2027-04", "GCJ27.CMX")])
+
+    def test_bis_flat(self):
+        t = "FREQ:Frequency,REF_AREA:Reference area,TIME_PERIOD:Time,OBS_VALUE:Value\nM: Monthly,US: United States,2026-11,4.125\nD: Daily,US: United States,2026-11-02,4.1\n"
+        self.assertEqual(am.urai_bis(t, "2020-01"), {"US": {"2026-11": 4.125}})
+
+    def test_seri_yoy_dan_selisih(self):
+        self.assertEqual(am.ubah_seri([("2025-01-01", 100.0), ("2026-01-01", 103.0)], "yoy"), [("2026-01-01", 3.0)])
+        self.assertEqual(am.ubah_seri([("a", 5.0), ("b", 7.5)], "diff"), [("b", 2.5)])
+
+    def test_baris_saham_nasdaq(self):
+        r = am.baris_saham({"symbol": "NVDA", "name": "NVIDIA Corporation Common Stock", "lastsale": "$136.67", "pctchange": "-2.46%", "volume": "153690037", "marketCap": "3280080000000.00", "sector": "Technology", "industry": "Semiconductors", "country": "United States"})
+        self.assertEqual(r[:6], ["NVDA", "NVIDIA Corporation", 136.67, -2.46, 153690037, 3280080])
 
 
 if __name__ == "__main__":

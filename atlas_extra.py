@@ -49,6 +49,7 @@ INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"),
              ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
 FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
           ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
+PASAR2 = "pasar intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_h nyfed lelang wirp".split()
 FUNDS = {"BRK": ("Berkshire Hathaway", 1067983), "DUQ": ("Duquesne Family Office", 1536411),
          "APP": ("Appaloosa", 1656456), "BAU": ("Baupost Group", 1061768), "TIG": ("Tiger Global", 1167483),
          "PSQ": ("Pershing Square", 1336528), "SCION": ("Scion Asset Mgmt", 1649339)}
@@ -683,4 +684,12 @@ def build(core, snap, prev):
         for k in ("wire", "eco_dunia", "co"):
             if k not in ext and old.get(k):
                 ext[k], sources[k] = old[k], src_old.get(k) or {}
+    try:
+        import atlas_pasar as am
+        am.pasang(core, yf, block, ext, us, idx, lain)
+    except Exception as e:
+        print(f"WARN modul pasar: {type(e).__name__}: {e}")
+    for k in old:  # blok yang modulnya gagal dimuat tetap memakai isi lama
+        if k not in ext and k in PASAR2:
+            ext[k], sources[k] = old[k], src_old.get(k) or {}
     snap["ext"], snap["sources"] = ext, sources
