@@ -55,7 +55,7 @@ def b_pasar():
 # ---------------------------------------------------------------- intraday dan musiman
 def b_intra(yf, syms):
     """Batang 15 menit, 5 hari terakhir. Satu unduhan untuk semua simbol."""
-    df = yf.download(list(syms.values()), period="5d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=False)
+    df = yf.download(list(syms.values()), period="4d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=False)
     out = {}
     for k, t in syms.items():
         try:
@@ -303,7 +303,7 @@ def b_bunga():
     return sorted(out, key=lambda r: list(NM_BIS).index(r["c"]))
 
 
-FRED_H = {"CPI YoY": ("CPIAUCSL", "yoy"), "Core CPI YoY": ("CPILFESL", "yoy"), "Core PCE YoY": ("PCEPILFE", "yoy"), "PPI YoY": ("PPIACO", "yoy"), "Unemployment Rate": ("UNRATE", ""), "Nonfarm Payrolls Chg K": ("PAYEMS", "diff"),
+FRED_H = {"CPI YoY": ("CPIAUCSL", "yoy"), "Core CPI YoY": ("CPILFESL", "yoy"), "Core PCE YoY": ("PCEPILFE", "yoy"), "PPI Commodities YoY": ("PPIACO", "yoy"), "Unemployment Rate": ("UNRATE", ""), "Nonfarm Payrolls Chg K": ("PAYEMS", "diff"),
           "Avg Hourly Earnings YoY": ("CES0500000003", "yoy"), "Real GDP QoQ SAAR": ("A191RL1Q225SBEA", ""), "Retail Sales YoY": ("RSAFS", "yoy"), "Industrial Production YoY": ("INDPRO", "yoy"), "Housing Starts K": ("HOUST", ""),
           "Consumer Sentiment": ("UMCSENT", ""), "Initial Claims K": ("ICSA", "k"), "Fed Funds Rate": ("FEDFUNDS", ""), "10Y Treasury": ("GS10", ""), "2Y Treasury": ("GS2", ""), "10Y Breakeven": ("T10YIEM", ""), "M2 YoY": ("M2SL", "yoy"),
           "Fed Balance Sheet T": ("WALCL", "t"), "30Y Mortgage": ("MORTGAGE30US", ""), "HY OAS": ("BAMLH0A0HYM2", ""), "Personal Saving Rate": ("PSAVERT", ""), "Durable Goods YoY": ("DGORDER", "yoy"), "Job Openings K": ("JTSJOL", "")}
@@ -342,13 +342,15 @@ def b_nyfed():
 
 
 def b_lelang():
-    d = (x.NOW - timedelta(days=30)).strftime("%Y-%m-%d")
-    u = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?fields=auction_date,issue_date,security_type,security_term,high_yield,high_investment_rate,"
-         f"bid_to_cover_ratio,offering_amt,cusip&filter=auction_date:gte:{d}&sort=-auction_date&page[size]=70")
+    u = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?sort=-auction_date&format=json&page%5Bnumber%5D=1&page%5Bsize%5D=80"
+         "&fields=auction_date,issue_date,security_type,security_term,high_yield,high_investment_rate,bid_to_cover_ratio,offering_amt,cusip")
     f = lambda v: None if v in (None, "null", "") else float(v)
-    out = [[r["auction_date"], r["security_type"], r["security_term"], f(r["high_yield"]) or f(r["high_investment_rate"]), f(r["bid_to_cover_ratio"]), f(r["offering_amt"]), r["issue_date"], r["cusip"]] for r in x.get_json(u)["data"]]
+    j = x.get_json(u)
+    out = [[r["auction_date"], r["security_type"], r["security_term"], f(r["high_yield"]) or f(r["high_investment_rate"]), f(r["bid_to_cover_ratio"]), f(r["offering_amt"]), r["issue_date"], r["cusip"]] for r in j.get("data") or []]
     if not out:
-        raise ValueError("lelang kosong")
+        raise ValueError(f"lelang kosong {str(j)[:120]}")
+    if out[0][0] < (x.NOW - timedelta(days=30)).strftime("%Y-%m-%d"):
+        raise ValueError(f"lelang terakhir {out[0][0]}")
     return out
 
 
@@ -366,9 +368,10 @@ OPSI = "SPY QQQ IWM NVDA AAPL MSFT AMZN GOOGL META TSLA AMD AVGO TSM MU NFLX PLT
 
 def pasang(core, yf, block, ext, us, idx, lain):
     harga = {r.get("symbol"): r.get("value") for r in ((ext.get("us_ext") or {}).get("data") or [])}
-    block("pasar", "Nasdaq", 0.4, b_pasar)
+    jam = x.NOW.hour  # di luar jam bursa datanya tidak berubah, jadi jarang diambil supaya repo tidak bengkak
+    block("pasar", "Nasdaq", 0.9 if 13 <= jam <= 22 else 11.5, b_pasar)
     aset = {**{k: t for k, t in lain.items() if not k.endswith("USDT")}, **us, **idx, **CANDLE}
-    block("intra", "Yahoo", 0.9, lambda: b_intra(yf, aset))
+    block("intra", "Yahoo", 1.4 if 1 <= jam <= 22 else 5.5, lambda: b_intra(yf, aset))
     block("musim", "Yahoo", 71, lambda: b_musim(yf, aset))
     block("candle2", "Yahoo", 5.5, lambda: x.b_ohlc(yf, CANDLE))
     block("opsi", "Yahoo", 2.9, lambda: b_opsi(yf, OPSI, harga))
