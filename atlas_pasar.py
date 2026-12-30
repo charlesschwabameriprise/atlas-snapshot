@@ -342,16 +342,13 @@ def b_nyfed():
 
 
 def b_lelang():
-    u = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?sort=-auction_date&format=json&page%5Bnumber%5D=1&page%5Bsize%5D=80"
-         "&fields=auction_date,issue_date,security_type,security_term,high_yield,high_investment_rate,bid_to_cover_ratio,offering_amt,cusip")
-    f = lambda v: None if v in (None, "null", "") else float(v)
-    j = x.get_json(u)
-    out = [[r["auction_date"], r["security_type"], r["security_term"], f(r["high_yield"]) or f(r["high_investment_rate"]), f(r["bid_to_cover_ratio"]), f(r["offering_amt"]), r["issue_date"], r["cusip"]] for r in j.get("data") or []]
+    f = lambda v: float(v) if v not in (None, "null", "") else None
+    j = x.get_json("https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&days=45")
+    out = [[r["auctionDate"][:10], r.get("type") or r.get("securityType"), r.get("term") or r.get("securityTerm"), f(r.get("highYield")) or f(r.get("highInvestmentRate")), f(r.get("bidToCoverRatio")), f(r.get("offeringAmount")),
+            (r.get("issueDate") or "")[:10], r.get("cusip")] for r in j if r.get("auctionDate")]
     if not out:
-        raise ValueError(f"lelang kosong {str(j)[:120]}")
-    if out[0][0] < (x.NOW - timedelta(days=30)).strftime("%Y-%m-%d"):
-        raise ValueError(f"lelang terakhir {out[0][0]}")
-    return out
+        raise ValueError("lelang kosong")
+    return sorted(out, key=lambda r: r[0], reverse=True)[:70]
 
 
 ETF = {"SPY": "S&P 500", "QQQ": "Nasdaq 100", "IWM": "Russell 2000", "DIA": "Dow Jones", "VTI": "US Total Market", "RSP": "S&P 500 Equal Wt", "VEA": "Developed ex-US", "VWO": "Emerging Markets", "EEM": "MSCI EM", "EFA": "MSCI EAFE",
@@ -383,7 +380,7 @@ def pasang(core, yf, block, ext, us, idx, lain):
     block("bunga", "BIS", 23.5, b_bunga)
     block("makro_h", "FRED", 11.5, b_makro_h)
     block("nyfed", "New York Fed", 5.5, b_nyfed)
-    block("lelang", "US Treasury", 5.5, b_lelang)
+    block("lelang", "TreasuryDirect", 5.5, b_lelang)
 
     def wirp():
         ff = {b: p for b, p, *_ in ext["kurva_fut"]["data"]["FF"]}
