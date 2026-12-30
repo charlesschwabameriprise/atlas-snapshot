@@ -47,6 +47,8 @@ FUTURES = [("ES", "S&P 500 E-mini", "ES=F", "CME"), ("NQ", "Nasdaq-100 E-mini", 
 VIX_TERM = [("9D", "^VIX9D"), ("30D", "^VIX"), ("3M", "^VIX3M"), ("6M", "^VIX6M"), ("1Y", "^VIX1Y")]
 INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"), ("CN", "Shanghai", "000001.SS"),
              ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
+FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
+          ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
 FUNDS = {"BRK": ("Berkshire Hathaway", 1067983), "DUQ": ("Duquesne Family Office", 1536411),
          "APP": ("Appaloosa", 1656456), "BAU": ("Baupost Group", 1061768), "TIG": ("Tiger Global", 1167483),
          "PSQ": ("Pershing Square", 1336528), "SCION": ("Scion Asset Mgmt", 1649339)}
@@ -386,7 +388,7 @@ def b_news(yf, syms):
     for code, tick in syms.items():
         rows = []
         try:
-            for it in (yf.Ticker(tick).news or [])[:4]:
+            for it in (yf.Ticker(tick).news or [])[:10]:
                 c = it.get("content") or it
                 link = ((c.get("canonicalUrl") or c.get("clickThroughUrl") or {}).get("url")) or c.get("link")
                 pub = c.get("pubDate") or (datetime.fromtimestamp(c["providerPublishTime"], timezone.utc).strftime(FMT) if c.get("providerPublishTime") else None)
@@ -646,6 +648,7 @@ def build(core, snap, prev):
         block("funding", "OKX", 0.4, b_funding)
         snap["crypto_funding"] = (ext.get("funding") or {}).get("data") or {}
     block("vol_idx", "Yahoo / CBOE", 0.4, lambda: b_series(core, VOL_IDX))
+    block("fx_ext", "Yahoo", 0.4, lambda: b_series(core, FX_EXT))
     block("style", "Yahoo", 0.9, lambda: b_series(core, [(s, n, s) for s, n in STYLE.items()]))
     block("perp", "OKX", 0.4, b_perp)
     block("defi", "DefiLlama", 0.9, b_defi)
@@ -668,4 +671,16 @@ def build(core, snap, prev):
     block("bonds10y", "FRED / OECD", 23.5, b_bonds)
     block("policy", "BIS / FRED", 5.5, b_policy)
     block("inst13f", "SEC EDGAR", 23.5, b_13f)
+    # Kawat berita dan data perusahaan. Modul terpisah: kalau rusak, yang di atas tetap jalan.
+    try:
+        import atlas_perusahaan as ap
+        nm = {**{c: n for c, n, _t in core["STOCKS"] if c not in etfs}, **US_EXT, **IDX}
+        block("wire", "RSS penerbit", 0.4, lambda: ap.b_wire(nm))
+        block("eco_dunia", "Nasdaq", 3.5, ap.b_eco_lengkap)
+        block("co", "Yahoo / SEC EDGAR", 0, lambda: ap.b_co(yf, {**us, **idx}))
+    except Exception as e:
+        print(f"WARN modul perusahaan: {type(e).__name__}: {e}")
+        for k in ("wire", "eco_dunia", "co"):
+            if k not in ext and old.get(k):
+                ext[k], sources[k] = old[k], src_old.get(k) or {}
     snap["ext"], snap["sources"] = ext, sources
