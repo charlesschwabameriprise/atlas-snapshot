@@ -39,17 +39,50 @@ def baris_saham(r):
             round((m(r.get("marketCap") or "") or 0) / 1e6), r.get("sector") or "", r.get("industry") or "", r.get("country") or ""]
 
 
-def b_pasar():
+BUKAN_SAHAM = re.compile(r"\b(Warrants?|Units?|Rights?|Preferred|Notes? due|Debentures?|Subordinated|Preference|% )\b", re.I)
+
+
+def segarkan(rows, harga):
+    """Daftar Nasdaq telat satu sesi. harga: {simbol: (tanggal, tutup, tutup_sebelumnya, volume)}; saham yang tidak punya harga sesi terakhir dibuang."""
+    if not harga:
+        return rows, None
+    sesi = max(h[0] for h in harga.values())
+    out = []
+    for r in rows:
+        h = harga.get(r[0])
+        if h and h[0] == sesi and h[2]:
+            out.append([r[0], r[1], g6(h[1]), round((h[1] / h[2] - 1) * 100, 3), int(h[3]), round(r[5] * h[1] / r[2]) if r[2] else r[5], *r[6:]])
+    return out, sesi
+
+
+def harga_harian(yf, syms):
+    out = {}
+    for i in range(0, len(syms), 400):
+        df = yf.download(syms[i:i + 400], period="5d", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+        for k in syms[i:i + 400]:
+            try:
+                h = df[k][["Close", "Volume"]].dropna()
+                if len(h) > 1:
+                    out[k] = (h.index[-1].strftime("%Y-%m-%d"), float(h["Close"].iloc[-1]), float(h["Close"].iloc[-2]), float(h["Volume"].iloc[-1]))
+            except Exception:
+                pass
+    return out
+
+
+def b_pasar(yf):
     rows = x.get_json("https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=25&offset=0&download=true", x.NAS)["data"]["rows"]
-    out = [baris_saham(r) for r in rows if r.get("symbol") and "^" not in r["symbol"]]
-    semua = [r for r in out if r[2] and r[3] is not None and r[5] > 0]
+    semua = [baris_saham(r) for r in rows if r.get("symbol") and "^" not in r["symbol"] and not BUKAN_SAHAM.search(r.get("name") or "")]
+    semua = sorted((r for r in semua if r[2] and r[3] is not None and r[5] > 0), key=lambda r: -r[5])[:1500]
     if len(semua) < 1000:
         raise ValueError(f"cuma {len(semua)} saham")
-    semua.sort(key=lambda r: -r[5])
-    naik, turun = sum(r[3] > 0 for r in semua), sum(r[3] < 0 for r in semua)
-    simpan("dat/pasar.json", {"at": x.NOW.strftime(x.FMT), "kol": ["sym", "name", "last", "pct", "vol", "mcap_m", "sector", "industry", "country"],
-                              "n": len(semua), "naik": naik, "turun": turun, "rows": semua[:1500]})
-    return [len(semua), naik, turun]
+    baru, sesi = segarkan(semua, harga_harian(yf, [r[0] for r in semua]))
+    if len(baru) < 1000:
+        raise ValueError(f"harga Yahoo cuma {len(baru)} saham")
+    baru.sort(key=lambda r: -r[5])
+    naik, turun = sum(r[3] > 0 for r in baru), sum(r[3] < 0 for r in baru)
+    simpan("dat/pasar.json", {"at": x.NOW.strftime(x.FMT), "sesi": sesi, "kol": ["sym", "name", "last", "pct", "vol", "mcap_m", "sector", "industry", "country"],
+                              "n": len(baru), "naik": naik, "turun": turun, "rows": baru})
+    return [len(baru), naik, turun]
 
 
 # ---------------------------------------------------------------- intraday dan musiman
@@ -366,7 +399,7 @@ OPSI = "SPY QQQ IWM NVDA AAPL MSFT AMZN GOOGL META TSLA AMD AVGO TSM MU NFLX PLT
 def pasang(core, yf, block, ext, us, idx, lain):
     harga = {r.get("symbol"): r.get("value") for r in ((ext.get("us_ext") or {}).get("data") or [])}
     jam = x.NOW.hour  # di luar jam bursa datanya tidak berubah, jadi jarang diambil supaya repo tidak bengkak
-    block("pasar", "Nasdaq", 0.9 if 13 <= jam <= 22 else 11.5, b_pasar)
+    block("pasar", "Nasdaq / Yahoo", 0.9 if 13 <= jam <= 22 else 5.5, lambda: b_pasar(yf))
     aset = {**{k: t for k, t in lain.items() if not k.endswith("USDT")}, **us, **idx, **CANDLE}
     block("intra", "Yahoo", 1.4 if 1 <= jam <= 22 else 5.5, lambda: b_intra(yf, aset))
     block("musim", "Yahoo", 71, lambda: b_musim(yf, aset))

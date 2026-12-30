@@ -87,5 +87,15 @@ class T(unittest.TestCase):
         self.assertEqual(r[:6], ["NVDA", "NVIDIA Corporation", 136.67, -2.46, 153690037, 3280080])
 
 
+    def test_pasar_memakai_harga_sesi_terakhir(self):
+        r = ["NVDA", "NVIDIA", 140.11, -1.227, 136197242, 3363000, "Technology", "", ""]
+        basi = ["OLD", "Old Co", 10.0, 1.0, 5, 100, "", "", ""]
+        out, sesi = am.segarkan([r, basi], {"NVDA": ("2026-12-30", 136.67, 140.12, 153690037.0), "OLD": ("2026-12-29", 10.0, 9.9, 5.0)})
+        self.assertEqual((sesi, len(out), out[0][:5]), ("2026-12-30", 1, ["NVDA", "NVIDIA", 136.67, -2.462, 153690037]))
+        self.assertEqual(out[0][5], round(3363000 * 136.67 / 140.11))
+        self.assertTrue(am.BUKAN_SAHAM.search("Skydance Corporation Warrants to Purchase"))
+        self.assertFalse(am.BUKAN_SAHAM.search("United Airlines Holdings"))
+
+
 if __name__ == "__main__":
     unittest.main()
