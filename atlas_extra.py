@@ -673,11 +673,11 @@ def build(core, snap, prev):
         import atlas_perusahaan as ap
         nm = {**{c: n for c, n, _t in core["STOCKS"] if c not in etfs}, **US_EXT, **IDX}
         block("wire", "RSS penerbit", 0.4, lambda: ap.b_wire(nm))
-        block("eco_full", "Nasdaq", 3.5, ap.b_eco_lengkap)
+        block("eco_dunia", "Nasdaq", 3.5, ap.b_eco_lengkap)
         block("co", "Yahoo / SEC EDGAR", 0.4, lambda: ap.b_co(yf, {**us, **idx}))
     except Exception as e:
         print(f"WARN modul perusahaan: {type(e).__name__}: {e}")
-        for k in ("wire", "eco_full", "co"):
+        for k in ("wire", "eco_dunia", "co"):
             if k not in ext and old.get(k):
                 ext[k], sources[k] = old[k], src_old.get(k) or {}
     snap["ext"], snap["sources"] = ext, sources

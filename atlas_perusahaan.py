@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from zoneinfo import ZoneInfo
 
 import atlas_extra as x
 
@@ -217,7 +218,7 @@ KAWAT = [
     ("CNBC", "CNBC", "EARNINGS", "https://www.cnbc.com/id/15839135/device/rss/rss.html"),
     ("MKW", "MarketWatch", "TOP", "https://feeds.content.dowjones.io/public/rss/mw_topstories"), ("MKW", "MarketWatch", "MARKETS", "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"),
     ("WSJ", "Wall Street Journal", "MARKETS", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"), ("WSJ", "Wall Street Journal", "TOP", "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness"),
-    ("YHO", "Yahoo Finance", "TOP", "https://finance.yahoo.com/news/rssindex"), ("NYT", "New York Times", "TOP", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"),
+    ("YHO", "Yahoo Finance", "TOP", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,BTC-USD,NVDA,GC=F&region=US&lang=en-US"), ("NYT", "New York Times", "TOP", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"),
     ("NYT", "New York Times", "ECO", "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml"), ("BBC", "BBC News", "WORLD", "https://feeds.bbci.co.uk/news/business/rss.xml"),
     ("GRD", "The Guardian", "WORLD", "https://www.theguardian.com/uk/business/rss"), ("FT", "Financial Times", "TOP", "https://www.ft.com/rss/home"),
     ("ECN", "The Economist", "ECO", "https://www.economist.com/finance-and-economics/rss.xml"), ("INV", "Investing.com", "MARKETS", "https://www.investing.com/rss/news_25.rss"),
@@ -304,23 +305,39 @@ def b_wire(nama_saham=None):
     print(f"kawat hidup {len(hidup)} sumber: {' '.join(hidup)}")
     if len(out) < 20:
         raise ValueError("kawat berita terlalu sedikit")
-    return {"src": hidup, "mati": mati, "rows": sorted(out, key=lambda r: r["at"], reverse=True)[:420]}
+    out.sort(key=lambda r: r["at"], reverse=True)
+    jarang = ("CENBANK", "REG", "ECO")  # jarang terbit, jangan sampai tergusur berita harian
+    pilih = [r for r in out if r["c"] in jarang][:80]
+    pilih += [r for r in out if r["c"] not in jarang][:420 - len(pilih)]
+    return {"src": hidup, "mati": mati, "rows": sorted(pilih, key=lambda r: r["at"], reverse=True)}
+
+
+def baris_eco(d, r):
+    """Kolom "gmt" Nasdaq sebenarnya jam New York, dan tanggal yang diminta selalu sehari sesudah tanggal terbitnya.
+    Buktinya: klaim pengangguran AS (selalu Kamis 08:30) muncul di permintaan hari Jumat."""
+    def bersih(v):
+        v = html.unescape(v or "").replace("\xa0", " ").strip()
+        return None if v in ("", "-") else v
+    hari = (datetime.strptime(d, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+    g = bersih(r.get("gmt")) or ""
+    at = None
+    if re.match(r"\d\d:\d\d$", g):
+        at = datetime.strptime(f"{hari} {g}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("America/New_York")).astimezone(timezone.utc).strftime(x.FMT)
+    return {"d": hari, "at": at, "n": bersih(r.get("country")), "e": bersih(r.get("eventName")), "a": bersih(r.get("actual")), "f": bersih(r.get("consensus")), "p": bersih(r.get("previous"))}
 
 
 def b_eco_lengkap():
     """Kalender ekonomi dunia: realisasi, konsensus, sebelumnya. 4 hari ke belakang, 8 hari ke depan."""
     out = []
-    for i in range(-4, 9):
+    for i in range(-3, 10):
         d = (x.NOW + timedelta(days=i)).strftime("%Y-%m-%d")
         try:
             rows = ((x.get_json(f"https://api.nasdaq.com/api/calendar/economicevents?date={d}", x.NAS).get("data") or {}).get("rows")) or []
         except Exception as e:
             print(f"WARN eco {d}: {e}")
             continue
-        bersih = lambda s: None if html.unescape(s or "").strip() in ("", "-", "\xa0") else html.unescape(s).strip()
-        out += [{"d": d, "g": bersih(r.get("gmt")), "n": bersih(r.get("country")), "e": bersih(r.get("eventName")), "a": bersih(r.get("actual")),
-                 "f": bersih(r.get("consensus")), "p": bersih(r.get("previous"))} for r in rows if r.get("eventName")]
+        out += [baris_eco(d, r) for r in rows if r.get("eventName")]
         time.sleep(0.2)
     if len(out) < 5:
         raise ValueError("kalender ekonomi kosong")
-    return out
+    return sorted(out, key=lambda r: r["at"] or r["d"])

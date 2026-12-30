@@ -55,5 +55,12 @@ class T(unittest.TestCase):
         self.assertEqual(ap.tabel([(df, ap.IS)], 5), {"d": ["2025-01-31", "2026-01-31"], "rev": [5.0, 10.0], "gp": [2.0, None]})
 
 
+    def test_kalender_jam_new_york_dan_mundur_sehari(self):
+        r = ap.baris_eco("2027-01-01", {"gmt": "08:30", "country": "United States", "eventName": "Initial Jobless Claims", "actual": "&nbsp;", "consensus": "188K", "previous": "181K"})
+        self.assertEqual((r["at"], r["a"], r["f"]), ("2026-12-31T13:30:00Z", None, "188K"))
+        self.assertEqual(ap.baris_eco("2026-07-10", {"gmt": "08:30", "eventName": "x"})["at"], "2026-07-09T12:30:00Z")
+        self.assertIsNone(ap.baris_eco("2026-07-10", {"gmt": "All Day", "eventName": "x"})["at"])
+
+
 if __name__ == "__main__":
     unittest.main()
