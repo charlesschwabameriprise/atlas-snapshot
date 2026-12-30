@@ -88,11 +88,13 @@ def b_pasar(yf):
 # ---------------------------------------------------------------- intraday dan musiman
 def b_intra(yf, syms):
     """Batang 15 menit, 5 hari terakhir. Satu unduhan untuk semua simbol."""
-    df = yf.download(list(syms.values()), period="4d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, prepost=False)
+    unduh = lambda d, **a: yf.download(list(d.values()), period="5d", interval="15m", group_by="ticker", auto_adjust=False, progress=False, threads=True, **a)
+    fut = {k: t for k, t in syms.items() if t.endswith("=F")}  # futures jalan hampir 24 jam: tanpa prepost Yahoo menjawab kosong
+    df, df2 = unduh({k: t for k, t in syms.items() if k not in fut}), unduh(fut, prepost=True) if fut else None
     out = {}
     for k, t in syms.items():
         try:
-            h = df[t]
+            h = (df2 if k in fut else df)[t]
             h = h[h["Close"].notna()]
             b = [[int(d.timestamp()) // 60, g6(r["Close"]), int(r["Volume"] or 0) if r["Volume"] == r["Volume"] else 0] for d, r in h.iterrows()]
             if len(b) > 5:
