@@ -630,6 +630,21 @@ def main():
     )
     snap["total_items"] = total_items
 
+    # Data tambahan (saham lain, IDX, kalender, laba, makro, 13F). Gagal di sini tidak boleh menggagalkan snapshot.
+    try:
+        with open("atlas_snapshot.json", encoding="utf-8") as f:
+            prev = json.load(f)
+    except Exception:
+        prev = {}
+    try:
+        import atlas_extra
+        atlas_extra.build(globals(), snap, prev)
+    except Exception as e:
+        print(f"WARN data tambahan: {type(e).__name__}: {e}")
+        for k in ("ext", "sources"):
+            if prev.get(k):
+                snap[k] = prev[k]
+
     with open("atlas_snapshot.json", "w", encoding="utf-8") as f:
         json.dump(snap, f, separators=(",", ":"))
 

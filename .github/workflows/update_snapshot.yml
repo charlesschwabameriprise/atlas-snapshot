@@ -18,6 +18,10 @@ jobs:
           python-version: "3.11"
       - run: pip install yfinance
       - run: python atlas_snapshot_updater.py
+        env:
+          # Opsional: email kontak untuk SEC (Settings > Secrets and variables > Actions > Secrets).
+          # Tanpa ini, isi kepemilikan 13F tidak diambil; yang lain tetap jalan.
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
       - run: |
           git config user.name "atlas-snapshot-bot"
           git config user.email "bot@users.noreply.github.com"
