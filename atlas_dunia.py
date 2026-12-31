@@ -378,7 +378,7 @@ def pasang(core, yf, block):
     import atlas_lapkeu as al
     block("lapkeu", "SEC EDGAR XBRL", 71, al.b_lapkeu)
     block("dunia_info", "Yahoo", 23.4, lambda: b_info(core, yf))
-    block("dunia", "Yahoo", 0.4, lambda: b_dunia(core, yf))
+    block("dunia", "Yahoo", 0.15, lambda: b_dunia(core, yf))
     block("cot", "CFTC", 11.5, b_cot)
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
