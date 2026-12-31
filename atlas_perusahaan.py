@@ -25,6 +25,11 @@ CIK = dict(NVDA=1045810, AAPL=320193, MSFT=789019, GOOGL=1652044, GOOG=1652044, 
            AMGN=318154, AMAT=6951, CRWD=1535527, NFLX=1065280, LRCX=707549, GS=886982, WFC=72971, LIN=1707925, ARM=1973239, QCOM=804328,
            COIN=1679788, MSTR=1050446, TSM=1046179, ASML=937966)
 CIK["BRK-B"] = 1067983
+try:
+    with open("cik.json") as _f:
+        CIK = {**json.load(_f), **CIK}
+except OSError:
+    pass
 
 # kunci pendek → nama baris Yahoo (yang pertama ketemu dipakai)
 IS = {"rev": ["Total Revenue"], "cogs": ["Cost Of Revenue"], "gp": ["Gross Profit"], "rd": ["Research And Development"],
@@ -181,29 +186,45 @@ def satu(yf, kode, tick):
     return salah
 
 
-def b_co(yf, syms, maks=60):
-    """Yang paling lama belum diperbarui didahulukan, supaya satu putaran tidak kelamaan."""
+def luas(syms, k_as=360):
+    """Emiten di luar daftar inti: saham AS terbesar, IDX, dan bursa dunia. {nama berkas: kode Yahoo}"""
+    import atlas_dunia as ad
+    try:
+        with open("dat/pasar.json") as f:
+            us = [r[0] for r in json.load(f)["rows"][:k_as]]
+    except Exception:
+        us = []
+    o = {k: k for k in us}
+    o.update({ad.berkas(k): t for k, (_n, t, kls, _s) in ad.daftar().items() if kls in ("idx", "saham")})
+    return {k: t for k, t in o.items() if k not in syms}
+
+
+def b_co(yf, syms, maks=60, maks_luas=70):
+    """Yang paling lama belum diperbarui didahulukan, supaya satu putaran tidak kelamaan. Daftar luas disegarkan tiap 6 hari."""
     os.makedirs("co", exist_ok=True)
+    lain = luas(syms)
 
     def umur(k):
         try:
             return json.load(open(f"co/{k}.json"))["at"]
         except Exception:
             return ""
-    batas = (x.NOW - timedelta(hours=20)).strftime(x.FMT)
-    antre = sorted((umur(k), k) for k in syms)
-    antre = [k for u, k in antre if u < batas][:maks]
+
+    def antre(l, jam, n):
+        batas = (x.NOW - timedelta(hours=jam)).strftime(x.FMT)
+        return [k for u, k in sorted(((umur(k), k) for k in l), key=lambda q: q[0]) if u < batas][:n]
+    semua = {**lain, **syms}
 
     def kerja(k):
         try:
-            return k, satu(yf, k, syms[k])
+            return k, satu(yf, k, semua[k])
         except Exception as e:
             return k, [f"GAGAL {type(e).__name__}: {e}"]
     with ThreadPoolExecutor(5) as ex:
-        for k, s in ex.map(kerja, antre):
+        for k, s in ex.map(kerja, antre(syms, 20, maks) + antre(lain, 144, maks_luas)):
             if s:
                 print(f"WARN co {k}: {' '.join(s)}")
-    ada = [k for k in syms if os.path.exists(f"co/{k}.json")]
+    ada = [k for k in semua if os.path.exists(f"co/{k}.json")]
     if not ada:
         raise ValueError("tidak ada berkas perusahaan")
     return ada

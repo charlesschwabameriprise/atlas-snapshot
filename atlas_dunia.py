@@ -26,7 +26,9 @@ INDEKS = {"SPTSX": ("S&P/TSX Canada", "^GSPTSE"), "MEXBOL": ("IPC Mexico", "^MXX
           "TA125": ("TA-125 Israel", "^TA125.TA"), "XU100": ("BIST 100 Turkey", "XU100.IS"), "SASEIDX": ("Tadawul Saudi", "^TASI.SR"), "MERVAL": ("Merval Argentina", "^MERV"),
           "SENSEX": ("BSE Sensex", "^BSESN"), "HSCEI": ("HS China Ent.", "^HSCE"), "KOSDAQ": ("KOSDAQ", "^KQ11"), "W5000": ("Wilshire 5000", "^W5000"),
           "MID": ("S&P MidCap 400", "^MID"), "SML": ("S&P SmallCap 600", "^SP600"), "OEX": ("S&P 100", "^OEX"), "NYA": ("NYSE Composite", "^NYA"),
-          "TRAN": ("Dow Transports", "^DJT"), "UTIL": ("Dow Utilities", "^DJU"), "BKX": ("KBW Bank", "^BKX")}
+          "TRAN": ("Dow Transports", "^DJT"), "UTIL": ("Dow Utilities", "^DJU"), "BKX": ("KBW Bank", "^BKX"),
+          "ES1": ("S&P 500 E-mini Fut", "ES=F"), "NQ1": ("Nasdaq-100 E-mini Fut", "NQ=F"), "YM1": ("Dow E-mini Fut", "YM=F"), "RTY1": ("Russell 2000 Fut", "RTY=F"),
+          "ZT1": ("UST 2Y Note Fut", "ZT=F"), "ZF1": ("UST 5Y Note Fut", "ZF=F"), "ZN1": ("UST 10Y Note Fut", "ZN=F"), "ZB1": ("UST 30Y Bond Fut", "ZB=F")}
 KOMO = {"RB": ("RBOB Gasoline", "RB=F", "USD/gal"), "HO": ("Heating Oil", "HO=F", "USD/gal"), "SB": ("Sugar No.11", "SB=F", "USd/lb"), "CC": ("Cocoa", "CC=F", "USD/t"),
         "CT": ("Cotton No.2", "CT=F", "USd/lb"), "LC": ("Live Cattle", "LE=F", "USd/lb"), "LH": ("Lean Hogs", "HE=F", "USd/lb"), "FC": ("Feeder Cattle", "GF=F", "USd/lb"),
         "BO": ("Soybean Oil", "ZL=F", "USd/lb"), "SM": ("Soybean Meal", "ZM=F", "USD/st"), "OAT": ("Oats", "ZO=F", "USd/bu"), "RR": ("Rough Rice", "ZR=F", "USD/cwt"),
@@ -84,7 +86,7 @@ def lama(f):
 def b_dunia(core, yf):
     D, out = daftar(), {}
     dasar, tik = lama("dat/dunia_info.json").get("d", {}), [v[1] for v in D.values()]
-    tulis = not os.path.exists("ohlc/BRIS.json") or time.time() - (lama("ohlc/BRIS.json").get("s") or 0) > 23 * 3600
+    tulis = not os.path.exists("ohlc/ZB1.json") or time.time() - (lama("ohlc/ZB1.json").get("s") or 0) > 23 * 3600
     df = yf.download(tik, period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
     for k, (nama, t, kls, sat) in D.items():
         try:
