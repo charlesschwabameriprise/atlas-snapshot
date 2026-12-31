@@ -362,6 +362,11 @@ def b_fin(yf, syms):
     return out
 
 
+def rapikan(rows):
+    """Buang batang sesi yang belum jadi (buka/tinggi/rendah 0) dan lebarkan rentang yang tidak memuat harga tutupnya."""
+    return [[t, o, max(o, h, l, c), min(o, h, l, c), c, v] for t, o, h, l, c, v in rows if min(o, h, l, c) > 0 and o == o and h == h and l == l]
+
+
 def b_ohlc(yf, syms):
     """Candle harian asli, satu berkas per simbol di ohlc/, diambil terminal waktu chart-nya dibuka."""
     os.makedirs("ohlc", exist_ok=True)
@@ -374,6 +379,7 @@ def b_ohlc(yf, syms):
                 continue
             rows = [[int(d.timestamp()) // 86400 * 86400] + [float(f"{float(r[k]):.6g}") for k in ("Open", "High", "Low", "Close")]
                     + [int(r.get("Volume") or 0)] for d, r in h.iterrows()]
+            rows = rapikan(rows)
             with open(f"ohlc/{code}.json", "w") as f:
                 json.dump({"sym": code, "at": NOW.strftime(FMT), "src": "Yahoo", "bars": rows}, f, separators=(",", ":"))
             done.append(code)

@@ -29,15 +29,16 @@ INDEKS = {"SPTSX": ("S&P/TSX Canada", "^GSPTSE"), "MEXBOL": ("IPC Mexico", "^MXX
           "TRAN": ("Dow Transports", "^DJT"), "UTIL": ("Dow Utilities", "^DJU"), "BKX": ("KBW Bank", "^BKX"),
           "ES1": ("S&P 500 E-mini Fut", "ES=F"), "NQ1": ("Nasdaq-100 E-mini Fut", "NQ=F"), "YM1": ("Dow E-mini Fut", "YM=F"), "RTY1": ("Russell 2000 Fut", "RTY=F"),
           "ZT1": ("UST 2Y Note Fut", "ZT=F"), "ZF1": ("UST 5Y Note Fut", "ZF=F"), "ZN1": ("UST 10Y Note Fut", "ZN=F"), "ZB1": ("UST 30Y Bond Fut", "ZB=F")}
-KOMO = {"RB": ("RBOB Gasoline", "RB=F", "USD/gal"), "HO": ("Heating Oil", "HO=F", "USD/gal"), "SB": ("Sugar No.11", "SB=F", "USd/lb"), "CC": ("Cocoa", "CC=F", "USD/t"),
-        "CT": ("Cotton No.2", "CT=F", "USd/lb"), "LC": ("Live Cattle", "LE=F", "USd/lb"), "LH": ("Lean Hogs", "HE=F", "USd/lb"), "FC": ("Feeder Cattle", "GF=F", "USd/lb"),
-        "BO": ("Soybean Oil", "ZL=F", "USd/lb"), "SM": ("Soybean Meal", "ZM=F", "USD/st"), "OAT": ("Oats", "ZO=F", "USd/bu"), "RR": ("Rough Rice", "ZR=F", "USD/cwt"),
-        "ALU": ("Aluminum", "ALI=F", "USD/t"), "OJ": ("Orange Juice", "OJ=F", "USd/lb"), "KW": ("KC HRW Wheat", "KE=F", "USd/bu")}
+# Akhiran 1 = kontrak terdekat; tanpa itu SM, LH, dan CC menabrak saham SM Energy, Labcorp, dan koin Canton
+KOMO = {"RB1": ("RBOB Gasoline", "RB=F", "USD/gal"), "HO1": ("Heating Oil", "HO=F", "USD/gal"), "SB1": ("Sugar No.11", "SB=F", "USd/lb"), "CC1": ("Cocoa", "CC=F", "USD/t"),
+        "CT1": ("Cotton No.2", "CT=F", "USd/lb"), "LC1": ("Live Cattle", "LE=F", "USd/lb"), "LH1": ("Lean Hogs", "HE=F", "USd/lb"), "FC1": ("Feeder Cattle", "GF=F", "USd/lb"),
+        "BO1": ("Soybean Oil", "ZL=F", "USd/lb"), "SM1": ("Soybean Meal", "ZM=F", "USD/st"), "OAT1": ("Oats", "ZO=F", "USd/bu"), "RR1": ("Rough Rice", "ZR=F", "USD/cwt"),
+        "ALU1": ("Aluminum", "ALI=F", "USD/t"), "OJ1": ("Orange Juice", "OJ=F", "USd/lb"), "KW1": ("KC HRW Wheat", "KE=F", "USd/bu")}
 KURS = {**{p: p + "=X" for p in "EURJPY GBPJPY EURGBP EURCHF AUDJPY CHFJPY CADJPY EURAUD GBPAUD AUDNZD EURIDR SGDIDR".split()},
         **{"USD" + c: c + "=X" for c in "DKK CZK HUF ILS SAR AED EGP NGN PKR BDT CLP COP PEN ARS RUB KZT CNH KWD QAR LKR RON".split()}}
 # CFTC, laporan Legacy Futures Only
-COT = {"088691": "XAU", "084691": "XAG", "085692": "HG", "076651": "XPT", "075651": "XPD", "067651": "WTI", "023651": "NG", "111659": "RB", "022651": "HO",
-       "002602": "ZC", "001602": "ZW", "005602": "ZS", "083731": "KC", "080732": "SB", "073732": "CC", "033661": "CT", "057642": "LC", "054642": "LH", "007601": "BO",
+COT = {"088691": "XAU", "084691": "XAG", "085692": "HG", "076651": "XPT", "075651": "XPD", "067651": "WTI", "023651": "NG", "111659": "RB1", "022651": "HO1",
+       "002602": "ZC", "001602": "ZW", "005602": "ZS", "083731": "KC", "080732": "SB1", "073732": "CC1", "033661": "CT1", "057642": "LC1", "054642": "LH1", "007601": "BO1",
        "099741": "EURUSD", "096742": "GBPUSD", "097741": "USDJPY", "092741": "USDCHF", "090741": "USDCAD", "232741": "AUDUSD", "112741": "NZDUSD", "095741": "USDMXN",
        "098662": "DXY", "13874A": "SPX", "209742": "NDX", "239742": "RUT", "124603": "DJI", "1170E1": "VIX", "042601": "US2Y", "044601": "US5Y", "043602": "US10Y",
        "020601": "US30Y", "133741": "BTC", "146021": "ETH"}
@@ -101,7 +102,7 @@ def b_dunia(core, yf):
             out[k] = {"name": nama or i.get("name") or k, "kls": kls, "tgl": h.index[-1].strftime("%Y-%m-%d"), **r, "ytd_pct": core["pct_chg"](r["value"], thn[-1]) if thn else None,
                       **({"cur": sat} if sat else {}), **{a: b for a, b in i.items() if b is not None and a != "name"}}
             if tulis:
-                bars = [[int(d.timestamp()) // 86400 * 86400] + [g6(q[c]) for c in ("Open", "High", "Low", "Close")] + [int(q["Volume"]) if q["Volume"] == q["Volume"] else 0] for d, q in h.iterrows()]
+                bars = x.rapikan([[int(d.timestamp()) // 86400 * 86400] + [g6(q[c]) for c in ("Open", "High", "Low", "Close")] + [int(q["Volume"]) if q["Volume"] == q["Volume"] else 0] for d, q in h.iterrows()])
                 simpan(f"ohlc/{berkas(k)}.json", {"sym": k, "at": x.NOW.strftime(x.FMT), "s": int(time.time()), "src": "Yahoo", "bars": bars})
         except Exception as e:
             print(f"WARN dunia {k}: {type(e).__name__} {e}")

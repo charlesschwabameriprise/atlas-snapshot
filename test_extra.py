@@ -7,6 +7,15 @@ import atlas_dunia as ad
 
 
 class T(unittest.TestCase):
+    def test_rapikan_batang_rusak(self):
+        import atlas_extra as x
+        self.assertEqual(x.rapikan([[1, 5, 6, 4, 5.5, 9], [2, 0, 0, 0, 6.1, 0], [3, 5, 5.2, 4.9, 5.4, 1]]), [[1, 5, 6, 4, 5.5, 9], [3, 5, 5.4, 4.9, 5.4, 1]])
+
+    def test_kode_komoditas_tidak_menabrak_saham(self):
+        import json, atlas_dunia as ad
+        saham = {r[0] for r in json.load(open("dat/pasar.json"))["rows"]}
+        self.assertEqual([k for k in ad.KOMO if k in saham], [])
+
     def test_dunia_kode_unik_dan_berkas_aman(self):
         D = ad.daftar()
         self.assertGreater(len(D), 230)
