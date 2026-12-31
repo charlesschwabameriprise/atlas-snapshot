@@ -46,7 +46,7 @@ FUTURES = [("ES", "S&P 500 E-mini", "ES=F", "CME"), ("NQ", "Nasdaq-100 E-mini", 
            ("GC", "Gold", "GC=F", "COMEX"), ("ZC", "Corn", "ZC=F", "CBOT"), ("ZS", "Soybeans", "ZS=F", "CBOT")]
 VIX_TERM = [("9D", "^VIX9D"), ("30D", "^VIX"), ("3M", "^VIX3M"), ("6M", "^VIX6M"), ("1Y", "^VIX1Y")]
 INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"), ("CN", "Shanghai", "000001.SS"),
-             ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
+             ("CSI300", "CSI 300 (ETF ASHR, USD)", "ASHR"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
 FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
           ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
 PASAR2 = "pasar1500 intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_10y nyfed lelang wirp dunia dunia_info cot isi_etf koin koin_rinci lapkeu candle_luas candle_inti koin_candle".split()
