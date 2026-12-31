@@ -199,7 +199,7 @@ def luas(syms, k_as=360):
     return {k: t for k, t in o.items() if k not in syms}
 
 
-def b_co(yf, syms, maks=60, maks_luas=70):
+def b_co(yf, syms, maks=60, maks_luas=130):
     """Yang paling lama belum diperbarui didahulukan, supaya satu putaran tidak kelamaan. Daftar luas disegarkan tiap 6 hari."""
     os.makedirs("co", exist_ok=True)
     lain = luas(syms)
