@@ -108,7 +108,7 @@ def b_dunia(core, yf):
             i = dasar.get(k) or {}
             out[k] = {"name": nama or i.get("name") or k, "kls": kls, "tgl": h.index[-1].strftime("%Y-%m-%d"), **r, "ytd_pct": core["pct_chg"](r["value"], thn[-1]) if thn else None,
                       **({"cur": sat} if sat else {}), **{a: b for a, b in i.items() if b is not None and a != "name"}}
-            if tulis:
+            if tulis or not os.path.exists(f"ohlc/{berkas(k)}.json"):
                 bars = x.rapikan([[int(d.timestamp()) // 86400 * 86400] + [g6(q[c]) for c in ("Open", "High", "Low", "Close")] + [int(q["Volume"]) if q["Volume"] == q["Volume"] else 0] for d, q in h.iterrows()])
                 simpan(f"ohlc/{berkas(k)}.json", {"sym": k, "at": x.NOW.strftime(x.FMT), "s": int(time.time()), "src": "Yahoo", "bars": bars})
         except Exception as e:
@@ -378,7 +378,7 @@ def pasang(core, yf, block):
     import atlas_lapkeu as al
     block("lapkeu", "SEC EDGAR XBRL", 71, al.b_lapkeu)
     block("dunia_info", "Yahoo", 23.4, lambda: b_info(core, yf))
-    block("dunia", "Yahoo", 0.9, lambda: b_dunia(core, yf))
+    block("dunia", "Yahoo", 0.4, lambda: b_dunia(core, yf))
     block("cot", "CFTC", 11.5, b_cot)
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
