@@ -1,45 +1,34 @@
-import json, urllib.request, asyncio
+import json, re, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor as T
 UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"
-U={
-"cnbc":"https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=AAPL%7CNVDA%7C.SPX%7C.IXIC%7C%40GC.1%7C%40CL.1%7CUS10Y%7CEUR%3D%7C.JKSE%7C.VIX&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1",
-"cnbc_chart":"https://ts-api.cnbc.com/harmony/app/charts/1D.json?symbol=NVDA",
-"cnbc_rss":"https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
-"yahoo_chart":"https://query1.finance.yahoo.com/v8/finance/chart/NVDA?interval=1m&range=1d",
-"nasdaq":"https://api.nasdaq.com/api/quote/NVDA/info?assetclass=stocks",
-"goldapi":"https://api.gold-api.com/price/XAU",
-"swissquote":"https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD",
-"fng":"https://api.alternative.me/fng/?limit=30",
-"coinbase":"https://api.exchange.coinbase.com/products/BTC-USD/ticker",
-"kraken":"https://api.kraken.com/0/public/Ticker?pair=XBTUSD,EURUSD,GBPUSD,USDJPY",
-"okx":"https://www.okx.com/api/v5/market/ticker?instId=XAUT-USDT",
-"raw":"https://raw.githubusercontent.com/charlesschwabameriprise/atlas-snapshot/main/atlas_snapshot.json",
-"erapi":"https://open.er-api.com/v6/latest/USD",
-"stooq":"https://stooq.com/q/l/?s=nvda.us&f=sd2t2ohlcv&h&e=csv",
-}
-def g(kv):
-    n,u=kv
+def ambil(u,t=15):
+    r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA,"Origin":"null","Accept":"*/*"}),timeout=t); return r,r.read()
+def cn(l):
+    u="https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols="+urllib.parse.quote("|".join(l),safe="")+"&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json"
+    q=json.loads(ambil(u)[1])["FormattedQuoteResult"]["FormattedQuote"]; return q if isinstance(q,list) else [q]
+S=""".SPX .NDX .DJI .IXIC .RUT .VIX .SOX .N225 .HSI .CSI300 .SSEC .KS11 .TWII .NSEI .AXJO .STI .GDAXI .FTSE .FCHI .STOXX50E .STOXX .BVSP .JKSE .DXY .VVIX .VIX9D .VIX3M .SKEW .KLSE .SETI .PSI .SENSEX .FTMIB .IBEX .AEX .SSMI .MXX .GSPTSE .TRAN .MOVE
+EUR= GBP= JPY= CHF= AUD= NZD= CAD= CNY= SGD= IDR= SEK= NOK= KRW= INR= MYR= THB= PHP= HKD= TWD= VND= BRL= MXN= ZAR= TRY= PLN= XAU= XAG= BTC= ETH= BTC.CM= ETH.CM= EURJPY= EURGBP=
+@GC.1 @SI.1 @PL.1 @PA.1 @CL.1 @LCO.1 @NG.1 @HG.1 @C.1 @W.1 @S.1 @KC.1 @SB.1 @CC.1 @CT.1 @HO.1 @RB.1 @LC.1 @LH.1 @SP.1 @ND.1 @DJ.1 @TFS.1 @RTY.1 @US.1 @TY.1 @VX.1
+US1M US2M US3M US6M US1Y US2Y US3Y US5Y US7Y US10Y US20Y US30Y DE10Y-DE GB10Y-GB JP10Y-JP FR10Y-FR IT10Y-IT ES10Y-ES CA10Y-CA AU10Y-AU CN10Y-CN KR10Y-KR IN10Y-IN ID10Y-ID BR10Y-BR DE2Y-DE GB2Y-GB JP2Y-JP
+BRK.B BBCA-ID BBRI-ID BBCA.JK BBCA.ID SPY GLD TLT IBIT TSM LLY 7203.T-JP 7203-JP 700-HK 005930-KR ASML-NL""".split()
+def ringk(q): return f"{q.get('symbol')}={q.get('last')}/{q.get('change_pct')}/{q.get('previous_day_closing')}/{q.get('last_timedate')}/{q.get('realTime')}/{q.get('code')}"
+for i in range(0,len(S),45):
+    try: print("HASIL Q"," ; ".join(ringk(q) for q in cn(S[i:i+45])))
+    except Exception as e: print("HASIL Q",repr(e)[:200])
+try: print("HASIL NVDA",json.dumps({k:v for k,v in cn(["NVDA"])[0].items()})[:3000]); print("HASIL FX",json.dumps(cn(["EUR="])[0])[:900]); print("HASIL 10Y",json.dumps(cn(["US10Y"])[0])[:900])
+except Exception as e: print("HASIL",repr(e))
+sp=[r[0].replace("-",".") for r in json.load(open("dat/pasar.json"))["rows"][:220]]
+for k in (100,200):
+    try: q=cn(sp[:k]); print("HASIL batch",k,len(q),sum(1 for z in q if z.get("last")))
+    except Exception as e: print("HASIL batch",k,repr(e)[:120])
+def ch(a):
+    s,r=a
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA,"Origin":"null","Accept":"*/*"}),timeout=20)
-        b=r.read(200000).decode("utf8","replace"); return n,r.status,"ACAO=",r.headers.get("Access-Control-Allow-Origin"),"CC=",r.headers.get("Cache-Control"),b[:1500 if n in("cnbc","fng","cnbc_chart") else 260].replace("\n"," ")
-    except Exception as e: return n,repr(e)[:160]
-for x in T(8).map(g,U.items()): print("HASIL",*x)
-def hl(b):
-    r=urllib.request.urlopen(urllib.request.Request("https://api.hyperliquid.xyz/info",data=json.dumps(b).encode(),headers={"Content-Type":"application/json","Origin":"null"}),timeout=20)
-    return r.headers.get("Access-Control-Allow-Origin"),json.loads(r.read())
-try:
-    a,d=hl({"type":"perpDexs"}); print("HASIL hl",a,[x and x["name"] for x in d])
-    for n in [x["name"] for x in d if x]:
-        try: print("HASIL hl",n,str(hl({"type":"allMids","dex":n})[1])[:1800])
-        except Exception as e: print("HASIL hl",n,repr(e)[:80])
-except Exception as e: print("HASIL hl",repr(e))
-async def ws(n,u,sub):
-    import websockets
-    try:
-        async with websockets.connect(u,origin="null",open_timeout=15) as w:
-            if sub: await w.send(json.dumps(sub))
-            for i in range(3): print("HASIL ws",n,str(await asyncio.wait_for(w.recv(),12))[:260])
-    except Exception as e: print("HASIL ws",n,repr(e)[:160])
-async def m():
-    await asyncio.gather(ws("hl","wss://api.hyperliquid.xyz/ws",{"method":"subscribe","subscription":{"type":"allMids","dex":"xyz"}}),ws("binance","wss://data-stream.binance.vision/ws/btcusdt@miniTicker",None),ws("kraken","wss://ws.kraken.com/v2",{"method":"subscribe","params":{"channel":"ticker","symbol":["EUR/USD","USD/JPY"]}}),ws("coinbase","wss://ws-feed.exchange.coinbase.com",{"type":"subscribe","product_ids":["BTC-USD"],"channels":["ticker"]}))
-asyncio.run(m())
+        x,b=ambil(f"https://ts-api.cnbc.com/harmony/app/charts/{r}.json?symbol={urllib.parse.quote(s,safe='')}"); p=json.loads(b)["barData"].get("priceBars") or []; return f"HASIL chart {s} {r} n={len(p)} acao={x.headers.get('Access-Control-Allow-Origin')} {p[0]['tradeTime'] if p else ''}..{p[-1]['tradeTime'] if p else ''} close={p[-1]['close'] if p else ''}"
+    except Exception as e: return f"HASIL chart {s} {r} {repr(e)[:90]}"
+for z in T(8).map(ch,[(s,r) for s in ("NVDA",".SPX","EUR=","@GC.1","US10Y",".JKSE","BBCA-ID","BTC.CM=") for r in ("1D","5D")]+[("NVDA",r) for r in ("1M","3M","6M","1Y","5Y","ALL","YTD")]): print(z)
+src=open("atlas_perusahaan.py").read(); W=re.findall(r'\("([A-Z0-9]+)", "([^"]+)", "([A-Z]+)", "(https?://[^"]+)"\)',src)
+def rs(w):
+    try: x,b=ambil(w[3],12); return f"HASIL rss {w[0]} {w[2]} acao={x.headers.get('Access-Control-Allow-Origin')} n={b.count(b'<item')+b.count(b'<entry')} {w[3]}"
+    except Exception as e: return f"HASIL rss {w[0]} {repr(e)[:60]}"
+for z in T(16).map(rs,W): print(z)
