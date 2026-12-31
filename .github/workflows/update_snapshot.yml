@@ -28,4 +28,4 @@ jobs:
           mkdir -p dat opt && touch dat/.gitkeep opt/.gitkeep
           git add atlas_snapshot.json ohlc co dat opt
           git diff --cached --quiet || git commit -m "chore: auto-update atlas_snapshot.json"
-          git push
+          for i in 1 2 3; do git push && break; git pull --rebase -X theirs origin main; done
