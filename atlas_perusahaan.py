@@ -8,6 +8,7 @@ import html
 import json
 import os
 import re
+import sys
 import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -95,6 +96,18 @@ def dokumen(cik):
             "city": a.get("city"), "state": a.get("stateOrCountry"), "phone": r.get("phone"), "inc": r.get("stateOfIncorporation")}
 
 
+def angka_inti(tk, i):
+    """Valuasi, risiko, dan konsensus dengan nama kolom yang sama seperti saham inti, supaya semua emiten punya angka yang sama lengkapnya."""
+    f = getattr(sys.modules.get("__main__"), "fetch_fundamentals", None)
+    out = {k: v for k, v in ((f(tk) if f else {}) or {}).items() if v is not None}
+    lab = i.get("earningsTimestampStart") or i.get("earningsTimestamp")
+    if lab and lab > time.time() - 86400:
+        out["next"] = datetime.fromtimestamp(lab, timezone.utc).strftime("%Y-%m-%d")
+    if i.get("exDividendDate"):
+        out["ex_div"] = datetime.fromtimestamp(i["exDividendDate"], timezone.utc).strftime("%Y-%m-%d")
+    return out
+
+
 def profil(tk):
     i = tk.info or {}
     if not i.get("longBusinessSummary") and not i.get("companyOfficers"):
@@ -103,7 +116,7 @@ def profil(tk):
             "country": i.get("country"), "phone": i.get("phone"), "emp": i.get("fullTimeEmployees"), "ind": i.get("industry"), "sec": i.get("sector"),
             "exch": i.get("fullExchangeName") or i.get("exchange"), "cur": i.get("financialCurrency"), "so": i.get("sharesOutstanding"), "flt": i.get("floatShares"),
             "si": i.get("sharesShort"), "peg": sig(i.get("trailingPegRatio")), "ps": sig(i.get("priceToSalesTrailing12Months")), "evs": sig(i.get("enterpriseToRevenue")),
-            "ev": sig(i.get("enterpriseValue")), "dps": sig(i.get("dividendRate")), "bid": sig(i.get("bid")), "ask": sig(i.get("ask")), "bs": i.get("bidSize"), "as": i.get("askSize"),
+            "ev": sig(i.get("enterpriseValue")), "dps": sig(i.get("dividendRate")), "bid": sig(i.get("bid")), "ask": sig(i.get("ask")), "bs": i.get("bidSize"), "as": i.get("askSize"), "f": angka_inti(tk, i),
             "off": [[o.get("name"), o.get("title"), o.get("age"), o.get("totalPay")] for o in (i.get("companyOfficers") or [])[:12]]}
 
 
@@ -206,7 +219,8 @@ def b_co(yf, syms, maks=60, maks_luas=130):
 
     def umur(k):
         try:
-            return json.load(open(f"co/{k}.json"))["at"]
+            j = json.load(open(f"co/{k}.json"))
+            return j["at"] if k in syms or "f" in (j.get("info") or {}) else "0" + j["at"]
         except Exception:
             return ""
 
