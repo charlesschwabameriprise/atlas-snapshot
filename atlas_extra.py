@@ -49,7 +49,7 @@ INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"),
              ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
 FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
           ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
-PASAR2 = "pasar1500 intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_10y nyfed lelang wirp".split()
+PASAR2 = "pasar1500 intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_10y nyfed lelang wirp dunia dunia_info cot isi_etf koin koin_rinci".split()
 FUNDS = {"BRK": ("Berkshire Hathaway", 1067983), "DUQ": ("Duquesne Family Office", 1536411),
          "APP": ("Appaloosa", 1656456), "BAU": ("Baupost Group", 1061768), "TIG": ("Tiger Global", 1167483),
          "PSQ": ("Pershing Square", 1336528), "SCION": ("Scion Asset Mgmt", 1649339)}
@@ -689,6 +689,11 @@ def build(core, snap, prev):
         am.pasang(core, yf, block, ext, us, idx, lain)
     except Exception as e:
         print(f"WARN modul pasar: {type(e).__name__}: {e}")
+    try:
+        import atlas_dunia as ad
+        ad.pasang(core, yf, block)
+    except Exception as e:
+        print(f"WARN modul dunia: {type(e).__name__}: {e}")
     for k in old:  # blok yang modulnya gagal dimuat tetap memakai isi lama
         if k not in ext and k in PASAR2:
             ext[k], sources[k] = old[k], src_old.get(k) or {}
