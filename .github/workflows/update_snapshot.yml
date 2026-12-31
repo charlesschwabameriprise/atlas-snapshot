@@ -1,31 +1,9 @@
 name: Update ATLAS Snapshot JSON
-
 on:
-  schedule:
-    - cron: "*/30 * * * 1-5"  # Setiap 30 menit (Senin-Jumat)
   workflow_dispatch:
-
-permissions:
-  contents: write
-
 jobs:
-  update:
+  uji:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install yfinance
-      - run: python atlas_snapshot_updater.py
-        env:
-          # Opsional: email kontak untuk SEC (Settings > Secrets and variables > Actions > Secrets).
-          # Tanpa ini, isi kepemilikan 13F tidak diambil; yang lain tetap jalan.
-          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
-      - run: |
-          git config user.name "atlas-snapshot-bot"
-          git config user.email "bot@users.noreply.github.com"
-          mkdir -p dat opt && touch dat/.gitkeep opt/.gitkeep
-          git add atlas_snapshot.json ohlc co dat opt
-          git diff --cached --quiet || git commit -m "chore: auto-update atlas_snapshot.json"
-          git push
+      - run: pip install -q websockets; python3 uji_live.py
