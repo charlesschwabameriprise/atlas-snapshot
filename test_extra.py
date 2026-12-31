@@ -3,9 +3,29 @@ from datetime import datetime
 import atlas_extra as x
 import atlas_perusahaan as ap
 import atlas_pasar as am
+import atlas_dunia as ad
 
 
 class T(unittest.TestCase):
+    def test_dunia_kode_unik_dan_berkas_aman(self):
+        D = ad.daftar()
+        self.assertGreater(len(D), 230)
+        self.assertEqual(D["7203.JP"][1], "7203.T")
+        self.assertTrue(all(__import__("re").fullmatch(r"[A-Z0-9-]{1,14}", ad.berkas(k)) for k in D))
+
+    def test_lapkeu_susun(self):
+        import atlas_lapkeu as l
+        r = lambda v, e="2025-12-31": {"cik": 1, "end": e, "val": v}
+        o = l.susun({"AAA": 1, "BBB": 2}, [("rev", 0, [r(90)]), ("rev", 1, [r(100)]), ("ni", 0, [r(9)]), ("cfo", 0, [r(20)]), ("capex", 0, [r(5)])], [("ta", 0, [r(500), r(1, "2025-09-30")])])
+        self.assertEqual(o, {"AAA": {"d": ["2025-12-31"], "rev": [100], "ni": [9], "cfo": [20], "capex": [-5], "ta": [500], "fcf": [15]}})
+
+    def test_cot(self):
+        f = ("open_interest_all", "noncomm_positions_long_all", "noncomm_positions_short_all", "comm_positions_long_all", "comm_positions_short_all", "nonrept_positions_long_all", "nonrept_positions_short_all")
+        b = lambda d, v: {"cftc_contract_market_code": "088691", "report_date_as_yyyy_mm_dd": d + "T00:00:00.000", **{k: str(v + i) for i, k in enumerate(f)}}
+        d = ad.urai_cot([b("2026-12-22", 10), b("2026-12-15", 5), {"cftc_contract_market_code": "088691", "report_date_as_yyyy_mm_dd": "2026-12-29"}, {"cftc_contract_market_code": "x"}])
+        self.assertEqual([r[0] for r in d["XAU"]], ["2026-12-15", "2026-12-22"])
+        self.assertEqual(d["XAU"][-1][1:4], [10, 11, 12])
+
     def test_fred_lewati_titik_kosong(self):
         self.assertEqual(x.parse_fred("observation_date,DGS10\n2026-12-24,4.9\n2026-12-25,.\n2026-12-28,5.0\n"), [("2026-12-24", 4.9), ("2026-12-28", 5.0)])
 
