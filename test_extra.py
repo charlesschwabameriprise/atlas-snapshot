@@ -7,6 +7,10 @@ import atlas_dunia as ad
 
 
 class T(unittest.TestCase):
+    def test_nama_candle_bentrok(self):
+        import atlas_dunia as ad
+        self.assertEqual([ad.nama_candle(k) for k in ("ZS", "BR", "AAPL")], ["ZS-US", "BR-US", "AAPL"])
+
     def test_rapikan_batang_rusak(self):
         import atlas_extra as x
         self.assertEqual(x.rapikan([[1, 5, 6, 4, 5.5, 9], [2, 0, 0, 0, 6.1, 0], [3, 5, 5.2, 4.9, 5.4, 1]]), [[1, 5, 6, 4, 5.5, 9], [3, 5, 5.4, 4.9, 5.4, 1]])

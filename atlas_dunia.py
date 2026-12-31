@@ -2,6 +2,7 @@
 Semua ditulis ke dat/ (dan candle ke ohlc/), supaya snapshot utama tetap kecil. Yang gagal diambil dibiarkan kosong, tidak ditebak."""
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -223,6 +224,108 @@ def b_koin_rinci():
     return len(semua), n
 
 
+BENTROK = set("ES NQ YM RTY ZN CL GC ZC ZS ZW TW BR".split())  # harus sama dengan BENTROK di terminal
+
+
+def nama_candle(sym):
+    """Saham yang kodenya sama dengan komoditas/futures (ZS, ES) disimpan sebagai ZS-US."""
+    return f"{sym}-US" if sym in BENTROK else sym
+
+
+def batang(h):
+    return x.rapikan([[int(d.timestamp()) // 86400 * 86400] + [g6(float(q[c])) for c in ("Open", "High", "Low", "Close")] + [int(q["Volume"]) if q["Volume"] == q["Volume"] else 0] for d, q in h.iterrows() if q["Close"] == q["Close"]])
+
+
+def b_candle_luas(core, yf, maks=420):
+    """Candle 2 tahun untuk semua saham di pasar.json. Berkas besar digilir, dat/harian.json menyambung sesi terbaru untuk semuanya."""
+    P = lama("dat/pasar.json"); S, H = [r[0] for r in P.get("rows", [])], lama("dat/harian.json")
+    inti = {f[:-5] for f in os.listdir("ohlc") if f.endswith(".json")}
+    berkas_ = {s: nama_candle(s) for s in S}
+    umur = lambda f: os.path.exists(f) and '"luas":1' in open(f).read(120)
+    antre = []
+    for s in S:
+        f = f"ohlc/{berkas_[s]}.json"
+        if berkas_[s] not in inti:
+            antre.append((0, s))
+        elif umur(f):
+            antre.append((json.loads(open(f).read())["s"], s))
+    sesi_baru, t = H.get("sesi") != P.get("sesi"), time.time()
+    kosong = [s for a, s in sorted(antre) if a == 0]
+    giliran = kosong[:maks] or ([s for a, s in sorted(antre) if t - a > 6 * 86400][:320] if sesi_baru else [])
+    luas = [s for _, s in antre]
+    n = 0
+    if giliran:
+        df = yf.download(giliran, period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+        for s in giliran:
+            try:
+                b = batang(df[s])
+                if len(b) < 5:
+                    continue
+                simpan(f"ohlc/{berkas_[s]}.json", {"luas": 1, "sym": s, "at": x.NOW.strftime(x.FMT), "s": int(t), "src": "Yahoo", "bars": b})
+                n += 1
+            except Exception as e:
+                print(f"WARN candle {s}: {type(e).__name__} {e}")
+    if sesi_baru and luas:
+        df, d = yf.download(luas, period="1mo", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True), {}
+        for s in luas:
+            try:
+                b = batang(df[s])[-12:]
+                if b:
+                    d[berkas_[s]] = b
+            except Exception:
+                pass
+        if len(d) > len(luas) // 2:
+            simpan("dat/harian.json", {"at": x.NOW.strftime(x.FMT), "sesi": P.get("sesi"), "d": d})
+    return len(luas) - len(kosong) + n, len(kosong) - n
+
+
+def batang_koin(r):
+    """Binance dulu, lalu Coinbase, lalu CoinGecko (hanya harga tutup)."""
+    cid, sym, harga = r[0], r[1], r[4]
+    cocok = lambda b: b and len(b) > 5 and abs(b[-1][4] / harga - 1) < .25
+    try:
+        b = [[int(q[0] // 1000)] + [g6(float(v)) for v in q[1:5]] + [int(float(q[5]))] for q in x.get_json(f"https://data-api.binance.vision/api/v3/klines?symbol={sym}USDT&interval=1d&limit=730")]
+        if cocok(b):
+            return "Binance", b
+    except Exception:
+        pass
+    try:
+        b = [[q[0], g6(q[3]), g6(q[2]), g6(q[1]), g6(q[4]), int(q[5])] for q in reversed(x.get_json(f"https://api.exchange.coinbase.com/products/{sym}-USD/candles?granularity=86400"))]
+        if cocok(b):
+            return "Coinbase", b
+    except Exception:
+        pass
+    return None, None
+
+
+def b_koin_candle(maks=130, gecko=6):
+    """Candle harian 250 koin terbesar di ohlc/K-<KODE>.json."""
+    R, t, n, sisa = [r for r in lama("dat/koin.json").get("rows", []) if re.fullmatch(r"[A-Z0-9]{1,10}", r[1] or "") and r[4]], time.time(), 0, []
+    seen = set()
+    R = [r for r in R if not (r[1] in seen or seen.add(r[1]))]
+    antre = sorted((lama(f"ohlc/K-{r[1]}.json").get("s") or 0, i) for i, r in enumerate(R))
+    antre = [R[i] for a, i in antre if t - a > 20 * 3600][:maks]
+    with ThreadPoolExecutor(5) as ex:
+        hasil = list(ex.map(batang_koin, antre))
+    for r, (src, b) in zip(antre, hasil):
+        if b:
+            simpan(f"ohlc/K-{r[1]}.json", {"sym": r[1], "at": x.NOW.strftime(x.FMT), "s": int(t), "src": src, "bars": b}); n += 1
+        else:
+            sisa.append(r)
+    for r in sisa[:gecko]:
+        time.sleep(9)
+        try:
+            j = x.get_json(f"https://api.coingecko.com/api/v3/coins/{r[0]}/market_chart?vs_currency=usd&days=365&interval=daily")
+            p, v = j["prices"], {int(a) // 86400000: b for a, b in j.get("total_volumes", [])}
+            b = [[int(q[0]) // 86400000 * 86400, g6(p[max(0, i - 1)][1]), g6(max(q[1], p[max(0, i - 1)][1])), g6(min(q[1], p[max(0, i - 1)][1])), g6(q[1]), int(v.get(int(q[0]) // 86400000) or 0)] for i, q in enumerate(p)]
+            if len(b) > 5:
+                simpan(f"ohlc/K-{r[1]}.json", {"sym": r[1], "at": x.NOW.strftime(x.FMT), "s": int(t), "src": "CoinGecko, harga tutup", "tutup": 1, "bars": b}); n += 1
+        except Exception as e:
+            print(f"WARN candle koin {r[1]}: {e}")
+            break
+    return n, len(sisa)
+
+
 def pasang(core, yf, block):
     import atlas_lapkeu as al
     block("lapkeu", "SEC EDGAR XBRL", 71, al.b_lapkeu)
@@ -231,4 +334,6 @@ def pasang(core, yf, block):
     block("cot", "CFTC", 11.5, b_cot)
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
+    block("candle_luas", "Yahoo", 0.2, lambda: b_candle_luas(core, yf))
+    block("koin_candle", "Binance / Coinbase", 0.2, b_koin_candle)
     block("koin_rinci", "CoinGecko", 0.4, b_koin_rinci)

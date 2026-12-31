@@ -49,7 +49,7 @@ INDEX_EXT = [("SOX", "PHLX Semi", "^SOX"), ("EU", "Euro Stoxx 50", "^STOXX50E"),
              ("CSI300", "CSI 300", "000300.SS"), ("TW", "TAIEX", "^TWII"), ("BR", "Ibovespa", "^BVSP")]
 FX_EXT = [("NZDUSD", "NZD/USD", "NZDUSD=X")] + [("USD" + c, "USD/" + c, c + "=X") for c in
           ("SEK", "NOK", "KRW", "INR", "MYR", "THB", "PHP", "HKD", "TWD", "BRL", "MXN", "ZAR", "TRY", "VND", "PLN")]
-PASAR2 = "pasar1500 intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_10y nyfed lelang wirp dunia dunia_info cot isi_etf koin koin_rinci lapkeu".split()
+PASAR2 = "pasar1500 intra musim candle2 opsi etf kurva_fut ipo aksi imf bunga makro_10y nyfed lelang wirp dunia dunia_info cot isi_etf koin koin_rinci lapkeu candle_luas koin_candle".split()
 FUNDS = {"BRK": ("Berkshire Hathaway", 1067983), "DUQ": ("Duquesne Family Office", 1536411),
          "APP": ("Appaloosa", 1656456), "BAU": ("Baupost Group", 1061768), "TIG": ("Tiger Global", 1167483),
          "PSQ": ("Pershing Square", 1336528), "SCION": ("Scion Asset Mgmt", 1649339)}
