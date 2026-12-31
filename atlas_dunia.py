@@ -350,6 +350,6 @@ def pasang(core, yf, block):
     block("cot", "CFTC", 11.5, b_cot)
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
-    block("candle_luas", "Yahoo", 0.2, lambda: b_candle_luas(core, yf))
-    block("koin_candle", "Binance / Coinbase", 0.2, lambda: b_koin_candle(yf))
+    block("candle_luas", "Yahoo", 0.05, lambda: b_candle_luas(core, yf))
+    block("koin_candle", "Binance / Coinbase", 0.05, lambda: b_koin_candle(yf))
     block("koin_rinci", "CoinGecko", 0.4, b_koin_rinci)
