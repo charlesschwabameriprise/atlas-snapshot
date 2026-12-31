@@ -51,6 +51,12 @@ def daftar():
     for t in SAHAM:
         a, b = t.rsplit(".", 1)
         o[f"{a}.{BURSA[b]}"] = (None, t, "saham", None)
+    # Isi ETF dunia ikut dipantau, supaya tiap baris isi dana punya harga
+    for e in lama("dat/isi_etf.json").get("d", {}).values():
+        for q in e.get("isi", []):
+            m = re.fullmatch(r"([A-Z0-9-]{1,12})\.([A-Z]{1,2})", q[0].replace(".KQ", ".KS"))
+            if m and m[2] in BURSA:
+                o.setdefault(f"{m[1]}.{BURSA[m[2]]}", (q[1], m[0], "saham", None))
     o.update({k: (n, t, "indeks", None) for k, (n, t) in INDEKS.items()})
     o.update({k: (n, t, "komo", u) for k, (n, t, u) in KOMO.items()})
     o.update({k: (k[:3] + "/" + k[3:], t, "fx", None) for k, t in KURS.items()})
