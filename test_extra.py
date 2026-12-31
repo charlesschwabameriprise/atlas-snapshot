@@ -7,6 +7,11 @@ import atlas_dunia as ad
 
 
 class T(unittest.TestCase):
+    def test_candle_koin_basi_ditolak(self):
+        import time, atlas_dunia as ad
+        b = lambda umur, c: [[int(time.time()) - (umur + 9 - i) * 86400, c, c, c, c, 1] for i in range(10)]
+        self.assertEqual([ad.cocok_koin(b(0, 10), 10), ad.cocok_koin(b(30, 10), 10), ad.cocok_koin(b(0, 10), 50), ad.cocok_koin([], 1)], [True, False, False, False])
+
     def test_nama_candle_bentrok(self):
         import atlas_dunia as ad
         self.assertEqual([ad.nama_candle(k) for k in ("ZS", "BR", "AAPL")], ["ZS-US", "BR-US", "AAPL"])

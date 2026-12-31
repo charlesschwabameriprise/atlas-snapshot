@@ -279,10 +279,14 @@ def b_candle_luas(core, yf, maks=420):
     return len(luas) - len(kosong) + n, len(kosong) - n
 
 
+def cocok_koin(b, harga):
+    """Harga akhirnya harus dekat harga sekarang dan tidak basi: kode koin sering dipakai dua koin, dan koin yang dicabut dari bursa berhenti di tengah jalan."""
+    return bool(b) and len(b) > 5 and abs(b[-1][4] / harga - 1) < .25 and time.time() - b[-1][0] < 4 * 86400
+
+
 def batang_koin(r):
     """Binance dulu, lalu Coinbase, lalu CoinGecko (hanya harga tutup)."""
-    cid, sym, harga = r[0], r[1], r[4]
-    cocok = lambda b: b and len(b) > 5 and abs(b[-1][4] / harga - 1) < .25
+    sym, cocok = r[1], lambda b: cocok_koin(b, r[4])
     try:
         b = [[int(q[0] // 1000)] + [g6(float(v)) for v in q[1:5]] + [int(float(q[5]))] for q in x.get_json(f"https://data-api.binance.vision/api/v3/klines?symbol={sym}USDT&interval=1d&limit=730")]
         if cocok(b):
@@ -298,7 +302,7 @@ def batang_koin(r):
     return None, None
 
 
-def b_koin_candle(maks=130, gecko=6):
+def b_koin_candle(yf, maks=130, gecko=8):
     """Candle harian 250 koin terbesar di ohlc/K-<KODE>.json."""
     R, t, n, sisa = [r for r in lama("dat/koin.json").get("rows", []) if re.fullmatch(r"[A-Z0-9]{1,10}", r[1] or "") and r[4]], time.time(), 0, []
     seen = set()
@@ -312,6 +316,18 @@ def b_koin_candle(maks=130, gecko=6):
             simpan(f"ohlc/K-{r[1]}.json", {"sym": r[1], "at": x.NOW.strftime(x.FMT), "s": int(t), "src": src, "bars": b}); n += 1
         else:
             sisa.append(r)
+    if sisa:
+        df, lagi = yf.download([r[1] + "-USD" for r in sisa], period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True), []
+        for r in sisa:
+            try:
+                b = batang(df[r[1] + "-USD"])
+            except Exception:
+                b = None
+            if cocok_koin(b, r[4]):
+                simpan(f"ohlc/K-{r[1]}.json", {"sym": r[1], "at": x.NOW.strftime(x.FMT), "s": int(t), "src": "Yahoo", "bars": b}); n += 1
+            else:
+                lagi.append(r)
+        sisa = lagi
     for r in sisa[:gecko]:
         time.sleep(9)
         try:
@@ -335,5 +351,5 @@ def pasang(core, yf, block):
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
     block("candle_luas", "Yahoo", 0.2, lambda: b_candle_luas(core, yf))
-    block("koin_candle", "Binance / Coinbase", 0.2, b_koin_candle)
+    block("koin_candle", "Binance / Coinbase", 0.2, lambda: b_koin_candle(yf))
     block("koin_rinci", "CoinGecko", 0.4, b_koin_rinci)
