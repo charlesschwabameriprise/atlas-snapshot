@@ -284,6 +284,32 @@ def cocok_koin(b, harga):
     return bool(b) and len(b) > 5 and abs(b[-1][4] / harga - 1) < .25 and time.time() - b[-1][0] < 4 * 86400
 
 
+def b_candle_inti(yf):
+    """Kurs, ETF, indeks, dan volatilitas yang tampil di terminal tapi belum punya berkas candle."""
+    T = {k: t for k, _, t in x.FX_EXT + x.INDEX_EXT} | {k: k for k in ETF} | {q["sym"]: "^" + q["sym"] for q in lama("atlas_snapshot.json").get("ext", {}).get("vol_idx", {}).get("data", [])}
+    T = {k: t for k, t in T.items() if not os.path.exists(f"ohlc/{k}.json") or "\"inti\":1" in open(f"ohlc/{k}.json").read(120)}
+    antre = {k: t for k, t in T.items() if time.time() - (lama(f"ohlc/{k}.json").get("s") or 0) > 20 * 3600}
+    n = 0
+    if antre:
+        df = yf.download(list(antre.values()), period="2y", interval="1d", group_by="ticker", auto_adjust=False, progress=False, threads=True)
+        for k, t in antre.items():
+            try:
+                b = batang(df[t])
+                if len(b) > 5:
+                    simpan(f"ohlc/{k}.json", {"inti": 1, "sym": k, "at": x.NOW.strftime(x.FMT), "s": int(time.time()), "src": "Yahoo", "bars": b}); n += 1
+                else:
+                    print(f"WARN candle inti {k}: {len(b)} batang")
+            except Exception as e:
+                print(f"WARN candle inti {k}: {type(e).__name__} {e}")
+    for c in lama("atlas_snapshot.json").get("crypto", []):
+        k = c["symbol"]
+        if not os.path.exists(f"ohlc/{k}.json") or time.time() - (lama(f"ohlc/{k}.json").get("s") or 9e9) > 20 * 3600:
+            src, b = batang_koin([None, k, None, None, c["value"]])
+            if b:
+                simpan(f"ohlc/{k}.json", {"sym": k, "at": x.NOW.strftime(x.FMT), "s": int(time.time()), "src": src, "bars": b}); n += 1
+    return n, len(antre)
+
+
 def batang_koin(r):
     """Binance dulu, lalu Coinbase, lalu CoinGecko (hanya harga tutup)."""
     sym, cocok = r[1], lambda b: cocok_koin(b, r[4])
@@ -351,5 +377,6 @@ def pasang(core, yf, block):
     block("isi_etf", "Yahoo", 23.4, lambda: b_isi_etf(yf))
     block("koin", "CoinGecko", 0.4, b_koin)
     block("candle_luas", "Yahoo", 0.05, lambda: b_candle_luas(core, yf))
+    block("candle_inti", "Yahoo", 0.05, lambda: b_candle_inti(yf))
     block("koin_candle", "Binance / Coinbase", 0.05, lambda: b_koin_candle(yf))
     block("koin_rinci", "CoinGecko", 0.4, b_koin_rinci)
