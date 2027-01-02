@@ -158,6 +158,7 @@ class OnChain(unittest.TestCase):
         n, t = ao.urai_node({"nodes": {"a": ["v", "s", 1, 1, 1, "h", "c", "US", 40.1, -75.2, "z"], "b": ["v", "s", 1, 1, 1, "h", None, None, 0.0, 0.0, None]}})
         self.assertEqual(n, {"US": 1, "Tor": 1})
         self.assertEqual(t, [[40, -75, 1]])
+        self.assertEqual(ao.urai_koordinat({"coordinates": [[40.1, -75.2], [39.9, -74.9], [0, 0]]}), [[40, -75, 2]])
 
 
 if __name__ == "__main__":

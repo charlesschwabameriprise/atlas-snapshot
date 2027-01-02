@@ -181,13 +181,40 @@ def urai_node(j):
     return neg, [[a, b, n] for (a, b), n in titik.items()]
 
 
+def urai_koordinat(j):
+    """Bitnodes ?field=coordinates -> [[lat, lon, jumlah]] per satu derajat"""
+    o = {}
+    for q in j.get("coordinates") or []:
+        if len(q) >= 2 and (q[0] or q[1]):
+            k = (round(q[0]), round(q[1]))
+            o[k] = o.get(k, 0) + 1
+    return [[a, b, n] for (a, b), n in o.items()]
+
+
 def b_node():
-    j = x.get_json("https://bitnodes.io/api/v1/snapshots/latest/")
+    """Node Bitcoin (Bitnodes) dan node Lightning per negara (mempool.space). Kalau Bitnodes tidak memberi negara, peta memakai titik lokasinya."""
+    U = "https://bitnodes.io/api/v1/snapshots/latest/"
+    j = x.get_json(U)
     neg, t = urai_node(j)
-    if sum(neg.values()) < 1000:
+    n = sum(neg.values())
+    if n < 1000:
         raise ValueError("node kosong")
-    simpan("dat/node.json", {"at": x.NOW.strftime(x.FMT), "tinggi": j.get("latest_height"), "n": sum(neg.values()), "neg": neg, "titik": t})
-    return [sum(neg.values()), len(t)]
+    if len(neg) < 5:
+        print("INFO bentuk node:", str(next(iter(j["nodes"].values())))[:200], [k for k in j if k != "nodes"])
+        neg = {}
+        try:
+            t = urai_koordinat(x.get_json(U + "?field=coordinates"))
+        except Exception as e:  # noqa: BLE001
+            print("WARN node koordinat:", type(e).__name__, str(e)[:120])
+    ln = {}
+    try:
+        ln = {q["iso"]: [q["count"], round(float(q.get("capacity") or 0) / 1e8)] for q in x.get_json("https://mempool.space/api/v1/lightning/nodes/countries") if q.get("iso")}
+    except Exception as e:  # noqa: BLE001
+        print("WARN node lightning:", type(e).__name__, str(e)[:120])
+    if not neg and not ln:
+        raise ValueError("lokasi node kosong")
+    simpan("dat/node.json", {"at": x.NOW.strftime(x.FMT), "tinggi": j.get("latest_height"), "n": n, "neg": neg, "titik": t, "ln": ln})
+    return [n, len(neg), len(t), len(ln)]
 
 
 IMF = {"gdp": "NGDP_RPCH", "cpi": "PCPIPCH", "un": "LUR", "debt": "GGXWDG_NGDP", "ca": "BCA_NGDPD", "size": "NGDPD", "cap": "NGDPDPC", "pop": "LP"}
@@ -278,13 +305,13 @@ def b_kurva():
     t = sorted(D["10Y"])
     t = [q for i, q in enumerate(t) if (len(t) - 1 - i) % 5 == 0]
     simpan("dat/kurva.json", {"at": x.NOW.strftime(x.FMT), "tenor": list(TENOR), "t": t, "v": [[D[k].get(q) for k in TENOR] for q in t]})
-    return len(t)
+    return [len(t)]
 
 
 def pasang(block):
     block("kurva_hist", "FRED", 11.4, b_kurva)
     block("onchain", "Coin Metrics / Blockchain.com", 5.4, b_onchain)
     block("defi2", "DefiLlama", 5.4, b_defi2)
-    block("node", "Bitnodes", 11.4, b_node)
+    block("node2", "Bitnodes / mempool.space", 11.4, b_node)
     block("negara", "IMF WEO / Our World in Data", 71, b_negara)
     block("bumi", "USGS / NASA EONET", 0.4, b_bumi)
