@@ -172,9 +172,10 @@ def b_defi2():
 def urai_node(j):
     neg, titik = {}, {}
     for v in (j.get("nodes") or {}).values():
+        v = list(v) + [None] * 13
         c, la, lo = v[7], v[8], v[9]
         neg[c or "Tor"] = neg.get(c or "Tor", 0) + 1
-        if la or lo:
+        if (la or lo) and isinstance(la, (int, float)) and isinstance(lo, (int, float)):
             k = (round(la), round(lo))
             titik[k] = titik.get(k, 0) + 1
     return neg, [[a, b, n] for (a, b), n in titik.items()]
@@ -190,7 +191,7 @@ def b_node():
 
 
 IMF = {"gdp": "NGDP_RPCH", "cpi": "PCPIPCH", "un": "LUR", "debt": "GGXWDG_NGDP", "ca": "BCA_NGDPD", "size": "NGDPD", "cap": "NGDPDPC", "pop": "LP"}
-OWID = {"oil": "oil-production-by-country", "gas": "gas-production-by-country", "coal": "coal-production-by-country", "gold": "gold-production", "copper": "copper-mine-production", "nickel": "nickel-production",
+OWID = {"oil": "oil-production-by-country", "gas": "gas-production-by-country", "coal": "coal-production-by-country", "gold": "gold-production-by-country gold-mine-production mine-production-gold", "silver": "silver-production silver-mine-production mine-production-silver", "copper": "copper-production copper-production-by-country mine-production-copper", "nickel": "nickel-production-by-country nickel-mine-production mine-production-nickel",
         "lithium": "lithium-production", "wheat": "wheat-production", "maize": "maize-production", "rice": "rice-production", "coffee": "coffee-bean-production", "cocoa": "cocoa-bean-production",
         "palm": "palm-oil-production", "soy": "soybean-production", "sugar": "sugar-cane-production", "elec": "electricity-generation"}
 
@@ -225,13 +226,15 @@ def b_negara():
             print(f"WARN negara {k}: {type(e).__name__} {e}"[:200])
         time.sleep(0.4)
     for k, slug in OWID.items():
-        try:
-            t, y, d = urai_owid(x.get(f"https://ourworldindata.org/grapher/{slug}.csv?csvType=full&useColumnShortNames=false").decode("utf-8-sig"))
-            if len(d) > 5:
-                o["prod"][k] = {"t": t, "y": y, "d": d}
-        except Exception as e:
-            print(f"WARN produksi {slug}: {type(e).__name__} {e}"[:200])
-        time.sleep(0.4)
+        for g in slug.split():
+            try:
+                t, y, d = urai_owid(x.get(f"https://ourworldindata.org/grapher/{g}.csv?csvType=full&useColumnShortNames=false").decode("utf-8-sig"))
+                if len(d) > 5:
+                    o["prod"][k] = {"t": t, "y": y, "d": d}
+                    break
+            except Exception as e:
+                print(f"WARN produksi {g}: {type(e).__name__} {e}"[:200])
+            time.sleep(0.4)
     if not o["d"]:
         raise ValueError("negara kosong")
     o["y0"], o["at"] = th - 5, x.NOW.strftime(x.FMT)
