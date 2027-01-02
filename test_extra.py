@@ -4,6 +4,7 @@ import atlas_extra as x
 import atlas_perusahaan as ap
 import atlas_pasar as am
 import atlas_dunia as ad
+import atlas_onchain as ao
 
 
 class T(unittest.TestCase):
@@ -133,6 +134,29 @@ class T(unittest.TestCase):
         self.assertEqual(out[0][5], round(3363000 * 136.67 / 140.11))
         self.assertTrue(am.BUKAN_SAHAM.search("Skydance Corporation Warrants to Purchase"))
         self.assertFalse(am.BUKAN_SAHAM.search("United Airlines Holdings"))
+
+
+class OnChain(unittest.TestCase):
+    def test_turunan(self):
+        S = {"px": {h: 100.0 + h for h in range(1500)}, "mvrv": {h: 2.0 for h in range(1500)}, "iss": {h: 10.0 for h in range(1500)}, "xin": {5: 3.0}, "xout": {5: 1.0}}
+        r = ao.turunan(S)
+        self.assertAlmostEqual(r["s200"][1499], 100 + 1499 - 99.5)
+        self.assertEqual(r["rp"][10], 55.0)
+        self.assertAlmostEqual(r["puell"][1400], 1.0)
+        self.assertEqual(r["xnet"], {5: 2.0})
+        self.assertNotIn("xin", r)
+        o = ao.padat({"a": {h: 1.0 for h in range(2000)}})
+        self.assertEqual(o["t"][-1], 1999)
+        self.assertLess(len(o["t"]), 1000)
+
+    def test_owid(self):
+        t, y, d = ao.urai_owid("Entity,Code,Year,Oil\nA,AAA,2023,5\nA,AAA,2024,7\nDunia,,2024,99\nB,BBB,2010,4\n")
+        self.assertEqual((t, y, d), ("Oil", 2024, {"AAA": 7.0}))
+
+    def test_node(self):
+        n, t = ao.urai_node({"nodes": {"a": ["v", "s", 1, 1, 1, "h", "c", "US", 40.1, -75.2, "z"], "b": ["v", "s", 1, 1, 1, "h", None, None, 0.0, 0.0, None]}})
+        self.assertEqual(n, {"US": 1, "Tor": 1})
+        self.assertEqual(t, [[40, -75, 1]])
 
 
 if __name__ == "__main__":
