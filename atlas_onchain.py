@@ -263,7 +263,23 @@ def b_bumi():
     return [len(o.get("gempa") or []), len(o.get("alam") or [])]
 
 
+TENOR = {"1M": "DGS1MO", "3M": "DGS3MO", "6M": "DGS6MO", "1Y": "DGS1", "2Y": "DGS2", "3Y": "DGS3", "5Y": "DGS5", "7Y": "DGS7", "10Y": "DGS10", "20Y": "DGS20", "30Y": "DGS30"}
+
+
+def b_kurva():
+    """Kurva imbal hasil AS mingguan lima tahun, untuk permukaan 3D."""
+    D = {}
+    for k, sid in TENOR.items():
+        D[k] = dict(x.parse_fred(x.get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={x.NOW.year - 5}-01-01").decode()))
+        time.sleep(0.3)
+    t = sorted(D["10Y"])
+    t = [q for i, q in enumerate(t) if (len(t) - 1 - i) % 5 == 0]
+    simpan("dat/kurva.json", {"at": x.NOW.strftime(x.FMT), "tenor": list(TENOR), "t": t, "v": [[D[k].get(q) for k in TENOR] for q in t]})
+    return len(t)
+
+
 def pasang(block):
+    block("kurva_hist", "FRED", 11.4, b_kurva)
     block("onchain", "Coin Metrics / Blockchain.com", 5.4, b_onchain)
     block("defi2", "DefiLlama", 5.4, b_defi2)
     block("node", "Bitnodes", 11.4, b_node)

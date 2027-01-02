@@ -5,6 +5,7 @@ import atlas_perusahaan as ap
 import atlas_pasar as am
 import atlas_dunia as ad
 import atlas_onchain as ao
+ao.time = type("Waktu", (), {"sleep": staticmethod(lambda *_: None), "time": staticmethod(__import__("time").time)})
 
 
 class T(unittest.TestCase):
